@@ -238,6 +238,28 @@ function wheel(items, remove, title){
   draw();
 }
 
+/* ======================= נכון או לא נכון ======================= */
+function trueFalse(entries, title, shuf){
+  if(!entries.length) return toast('צריך לפחות משפט אחד');
+  const o = ov('gp-tf'); let list = shuf ? shuffle(entries.slice()) : entries.slice(), i = 0, shown = false;
+  function draw(){
+    if(i >= list.length){ o.body.innerHTML = `<div class="tf-play"><p class="gp-kick">${esc(title || 'נכון או לא נכון?')}</p><h2>סיימנו! 🎉</h2><p>עברנו על כל ${list.length} המשפטים.</p><button class="gp-go" data-go="again">משחק חדש</button></div>`; fanfare(); confetti(); o.focus(); return; }
+    const e = list[i];
+    o.body.innerHTML = `<div class="tf-play"><p class="gp-kick">${esc(title || 'נכון או לא נכון?')} · משפט ${i + 1} מתוך ${list.length}</p>
+      <h2 class="tf-q">${esc(e.q)}</h2>
+      <p class="tf-hint">${shown ? '' : 'עומדים אם זה נכון, יושבים אם לא נכון'}</p>
+      <div class="tf-ans ${shown ? (e.t ? 'yes' : 'no') : 'hid'}" aria-live="polite">${shown ? (e.t ? '✔ נכון' : '✘ לא נכון') : ''}${shown && e.why ? `<small>${esc(e.why)}</small>` : ''}</div>
+      <div class="tf-btns">${shown ? '<button class="gp-go" data-go="next">' + (i + 1 >= list.length ? 'לסיום ←' : 'המשפט הבא ←') + ' <kbd>רווח</kbd></button>' : '<button class="gp-go" data-go="reveal">חשיפת תשובה <kbd>רווח</kbd></button>'}${i > 0 ? '<button class="gp-link" data-go="prev">→ חזרה למשפט הקודם</button>' : ''}</div></div>`;
+    o.focus();
+  }
+  const reveal = () => { shown = true; const e = list[i]; beep(e.t ? 880 : 220, .25, e.t ? 'triangle' : 'sawtooth', .1); draw(); };
+  const next = () => { i++; shown = false; draw(); };
+  o.body.onclick = e => { const b = e.target.closest('button'); if(!b) return; const go = b.dataset.go;
+    if(go === 'reveal') reveal(); else if(go === 'next') next(); else if(go === 'prev'){ i = Math.max(0, i - 1); shown = false; draw(); } else if(go === 'again'){ list = shuf ? shuffle(entries.slice()) : entries.slice(); i = 0; shown = false; draw(); } };
+  o.el.onkey = e => { if(e.key === ' '){ e.preventDefault(); if(i >= list.length) return; shown ? next() : reveal(); } };
+  draw();
+}
+
 /* ======================= תשבץ לפתרון על המסך ======================= */
 function crossword(cw, title){
   if(!cw) return toast('צריך לפחות שתי מילים');
@@ -349,6 +371,7 @@ function start(type, s, cache){
   cache = cache || {};
   if(type === 'elias') return elias(lines(s.words));
   if(type === 'quiz'){ if(!cache.qz || cache.key !== s.words){ cache.key = s.words; cache.qz = U.buildQuiz(s.words); } return quiz(cache.qz, s.secs); }
+  if(type === 'truefalse') return trueFalse(U.tfEntries(s.words), s.title, s.shuffle === true || s.shuffle === 'on');
   if(type === 'wheel') return wheel(lines(s.words), s.remove === true || s.remove === 'on', s.title);
   if(type === 'crossword'){ if(!cache.cw || cache.key !== s.words){ cache.key = s.words; cache.cw = U.buildCrossword(s.words); } return crossword(cache.cw, s.title); }
   if(type === 'cipher'){ const k = (s.msg||'') + '|' + s.kind + '|' + s.hints; if(!cache.cp || cache.key !== k){ cache.key = k; cache.cp = U.buildCipher(s); } return cipher(cache.cp, s.title); }

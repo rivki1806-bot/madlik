@@ -34,7 +34,7 @@ const frame = inner => `<svg class="card-art" viewBox="0 0 300 150" preserveAspe
 
 const S = {};
 const MAP = {battle:'battle', 'word-battle':'battle', elias:'elias', 'elias-hanukkah':'elias', quiz:'quiz', 'trivia-hanukkah':'quiz', 'trivia-kids':'quiz', 'trivia-adults':'quiz',
-  crossword:'crossword', wheel:'wheel', cipher:'cipher', candles:'candles', 'candle-relay':'relay', quartets:'quartets', 'quartets-hanukkah':'quartets',
+  crossword:'crossword', wheel:'wheel', truefalse:'truefalse', cipher:'cipher', candles:'candles', 'candle-relay':'relay', quartets:'quartets', 'quartets-hanukkah':'quartets',
   bingo:'bingo', 'bingo-hanukkah':'bingo', 'bingo-kids':'bingo', whoami:'whoami', 'who-am-i':'whoami', cards:'qcards', memory:'memory', 'memory-hanukkah':'memory',
   wordsearch:'wordsearch', 'dreidel-race':'dreidel', 'dreidel-classic':'dreidel', 'family-story':'story', 'true-false':'truefalse', 'emoji-quiz':'emoji',
   'hot-potato':'potato', 'latke-chef':'pan', 'sufgania-no-hands':'donut', 'find-someone':'checklist', 'two-truths':'truths', pantomime:'stage', 'draw-guess':'draw'};

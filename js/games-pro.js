@@ -6,6 +6,8 @@ window.GamesPro = (function(){
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle = a => { a = a.slice(); for(let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
 const lines = s => String(s||'').split(/\n/).map(x => x.trim()).filter(Boolean);
+/* נכון או לא נכון: "משפט | נכון / לא נכון | הסבר" */
+function tfEntries(text){ return lines(text).map(l => { const p = l.split('|').map(x => x.trim()); if(p.length < 2 || !p[0]) return null; const a = p[1].replace(/^[*✔✘✓×]\s*/, ''); const t = /^לא(\s|$)/.test(a) ? false : /^נכון/.test(a) ? true : null; if(t === null) return null; return {q:p[0], t, why:p.slice(2).join(' | ')}; }).filter(Boolean); }
 const chunk = (a,n) => { const r = []; for(let i = 0; i < a.length; i += n) r.push(a.slice(i, i+n)); return r; };
 const HEB = [...'אבגדהוזחטיכלמנסעפצקרשת'];
 const FIN = {'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'};
@@ -61,6 +63,11 @@ const RULES = {
     steps:['כותבים בגלגל שמות, משימות או פרסים. שורה לכל אחד.','פותחים "לשחק על המסך" ולוחצים "סובבו!".','הגלגל מאט ונעצר, ומופיעה הכרזה.'],
     score:['"להוציא מהגלגל אחרי בחירה": מתאים להגרלה בלי חזרות'],
     tip:'רעיונות: מי מדליק את הנר, משימה מצחיקה, הגרלת פרסים, מי מתחיל במשחק.'},
+  truefalse: {title:'איך משחקים נכון או לא נכון?', intro:'המנחה מקריא משפט: מי שחושב שנכון עומד, מי שחושב שלא נכון נשאר לשבת.',
+    need:['מסך (או הדף למנחה)'],
+    steps:['כותבים משפט בכל שורה: משפט | נכון או לא נכון | הסבר (לא חובה).','פותחים "לשחק על המסך": מופיע משפט גדול. כולם מחליטים: עומדים או יושבים.','לוחצים "חשיפת תשובה" ורואים אם נכון, עם ההסבר.','מי שטעה יוצא מהמשחק, והאחרון שנשאר מנצח.'],
+    score:['אפשר גם לספור נקודות לקבוצות: נקודה על כל תשובה נכונה'],
+    tip:'הדפסה: דף למנחה עם כל התשובות, ושני שלטים גדולים, נכון ולא נכון, להרמה.'},
   cipher: {title:'איך משחקים בצופן הסודי?', intro:'הודעה סודית מוצפנת, ומפענחים אותה בעזרת המפתח.',
     need:['דף לכל משתתף או קבוצה ועט','או לפענח על המסך'],
     steps:['מתחת לכל סימן כותבים את האות המתאימה לו לפי המפתח.','מי שמפענח ראשון קורא את ההודעה בקול.','על המסך: מקלידים אות אחת, והיא מתמלאת בכל המקומות עם אותו סימן.'],
@@ -110,12 +117,13 @@ function showRules(type, o){
 function autoRules(type, onPlay){ if(RULES[type] && !isHidden(type)) setTimeout(() => { if(document.querySelector('#cf')) showRules(type, {onPlay}); }, 420); }
 
 /* ---------- ברירות מחדל ושדות למשחקים החדשים ---------- */
-const NEW = ['crossword','quiz','wheel','cipher','candles'];
-const PLAYABLE = ['elias','crossword','quiz','wheel','cipher','candles'];
+const NEW = ['crossword','quiz','wheel','cipher','candles','truefalse'];
+const PLAYABLE = ['elias','crossword','quiz','wheel','cipher','candles','truefalse'];
 const DEFAULTS = {
   crossword: {title:'תשבץ חנוכה', key:true, words:'סביבון - משחק עם ארבע אותיות שמסתובב\nלביבה - מטגנים אותה בשמן\nחנוכייה - יש בה שמונה קנים ושמש\nמכבים - הגיבורים שניצחו את היוונים\nסופגנייה - מאפה עם ריבה ואבקת סוכר\nשמש - הנר שמדליק את שאר הנרות\nכסלו - החודש שבו מתחיל החג\nשמן - הנס היה בפך של...\nמתתיהו - אבי החשמונאים\nנרות - מדליקים אותם בחלון'},
   quiz: {title:'חידון חנוכה', secs:20, words:'באיזה תאריך מתחילים שמונת ימי חנוכה? | כ"ז כסלו | *כ"ה כסלו | כ"ח כסלו\nמה עושים לזכר נס פך השמן? | שרים שירי חנוכה | *מדליקים נרות | משחקים בסביבונים\nכיצד צריך להעמיד את הנרות? | *בשורה ישרה | בעיגול | בריבוע\nמה הדין המיוחד של אור הנרות? | מצווה להשתמש בו. | בשעת הצורך מותר להשתמש בו. | *אסור להשתמש בו.\nבאיזה צד של פתח הבית מעמידים את החנוכייה? | *בשמאל מול המזוזה | בימין ליד המזוזה | מחוץ לפתח\nכמה זמן לכל הפחות צריכים הנרות להישאר דלוקים? | רבע שעה | שעתיים | *חצי שעה\nכמה ברכות מברכים ביום הראשון? | *שלוש ברכות | ארבע ברכות | שתי ברכות\nאיזה פיוט אומרים אחרי הדלקת הנרות? | *הנרות הללו | חנוכייה לי יש | נר לי דקיק\nמתי מדליקים נרות חנוכה ביום שישי? | אחרי הדלקת נרות שבת | תלוי במנהגים השונים | *לפני הדלקת נרות שבת\nמה מוסיפים בתפילת שמונה עשרה ובברכת המזון? | מעוז צור | *על הניסים, בימי מתתיהו | על הניסים בימי מרדכי ואסתר\nמה מוסיפים לתפילת שחרית? | *הלל שלם | תחנון | הושענות\nאילו שמנים כשרים להדלקת נרות חנוכה? | *כל השמנים כשרים | רק נרות | רק שמן זית\nחותמו של מי היה על פך השמן? | הלוי | *הכהן הגדול | המלך\nמי היה המלך בחנוכה? | פרעה | *אנטיוכוס | אחשוורוש\nלכמה זמן הספיק פך השמן? | יום אחד | תשעה ימים | *שמונה ימים\nמתי מדליקים את החנוכייה? | בשקיעה | בצאת הכוכבים | *יש כאלה בשקיעה ויש כאלה בצאת הכוכבים\nמהם המאכלים בחנוכה? | מאכלי חלב | מאכלים עם שמן | *2 התשובות נכונות'},
   wheel: {title:'גלגל המשימות', remove:false, words:'לשיר שיר חנוכה\nלספר זיכרון מחנוכה\nלסובב סביבון\nלאכול לביבה בלי ידיים\nלעשות פנטומימה של סופגנייה\nלברך את כולם\nלבחור את המשחק הבא'},
+  truefalse: {title:'נכון או לא נכון?', shuffle:false, words:'חנוכה נמשך שבעה ימים | לא נכון | חנוכה נמשך שמונה ימים\nעל הסביבון בארץ כתוב "נס גדול היה פה" | נכון\nהשמש נחשב לאחד משמונת הנרות | לא נכון | יש שמונה נרות, והשמש הוא נוסף עליהם\nמדליקים קודם את הנר הכי חדש | נכון | מוסיפים נר בכל לילה ומדליקים אותו ראשון\nסופגניות הן מאכל חנוכה רק בישראל | לא נכון | יש מנהגים דומים בקהילות רבות\nחנוכה חל בחודש כסלו ונמשך לטבת | נכון'},
   cipher: {title:'הצופן הסודי', msg:'נס גדול היה פה', kind:'atbash', hints:3},
   candles: {title:'שמונה נרות', words:'סופגנייה - מאפה עם ריבה\nחנוכייה - יש בה תשעה קנים\nפך שמן - ממנו הדליקו במקדש\nמתתיהו - אבי החשמונאים\nסביבון - נ ג ה פ\nלביבות - מטגנים אותן בשמן\nמכבים - הגיבורים של החג'}
 };
@@ -127,6 +135,8 @@ function fields(type, s){
     <label>זמן לכל שאלה<select name="secs">${[10,20,30,45].map(n => `<option ${+s.secs === n ? 'selected' : ''} value="${n}">${n} שניות</option>`).join('')}</select></label>`;
   if(type === 'wheel') return `<label>מה יש בגלגל <span class="hint">שורה לכל פריט: שם, משימה או פרס</span><textarea name="words" rows="10">${esc(s.words)}</textarea></label>
     <label class="check"><input type="checkbox" name="remove" ${s.remove === true || s.remove === 'on' ? 'checked' : ''}> להוציא מהגלגל אחרי שנבחר (הגרלה בלי חזרות)</label>`;
+  if(type === 'truefalse') return `<label>משפטים <span class="hint">שורה לכל משפט: משפט | נכון או לא נכון | הסבר (לא חובה)</span><textarea name="words" rows="11">${esc(s.words)}</textarea></label>
+    <label class="check"><input type="checkbox" name="shuffle" ${s.shuffle === true || s.shuffle === 'on' ? 'checked' : ''}> לערבב את סדר המשפטים בכל משחק</label>`;
   if(type === 'cipher') return `<label>ההודעה הסודית<textarea name="msg" rows="3">${esc(s.msg)}</textarea></label>
     <label>סוג הצופן<select name="kind">${CIPHERS.map(([v,n]) => `<option value="${v}" ${s.kind === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     ${s.kind === 'crypto' ? `<label>כמה אותיות לגלות כרמז<input type="number" name="hints" min="0" max="10" value="${esc(s.hints)}"></label>` : ''}`;
@@ -297,6 +307,11 @@ function render(type, s, cache, v, title){
     const items = lines(s.words); if(!items.length) return empty('כתוב לפחות פריט אחד, שורה לכל פריט');
     return sheet(`<div class="wh-print">${wheelSVG(items, 'wh-svg')}<i class="wh-pin"></i></div><ol class="wh-list">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`);
   }
+  if(type === 'truefalse'){
+    const es = tfEntries(s.words); if(!es.length) return empty('כתבו משפט בכל שורה: משפט | נכון או לא נכון');
+    const pages = chunk(es.map((e, i) => ({e, i})), 14).map(pg => sheet(`<h3 class="gp-key-t">דף למנחה: המשפטים והתשובות</h3><ol class="tf-list" start="${pg[0].i + 1}">${pg.map(({e}) => `<li><span>${esc(e.q)}</span><b class="${e.t ? 'yes' : 'no'}">${e.t ? '✔ נכון' : '✘ לא נכון'}</b>${e.why ? `<small>${esc(e.why)}</small>` : ''}</li>`).join('')}</ol>`)).join('');
+    return pages + sheet('<div class="tf-signs"><div class="yes">✔<span>נכון</span></div><div class="no">✘<span>לא נכון</span></div></div>');
+  }
   if(type === 'cipher'){
     const k = (s.msg||'') + '|' + s.kind + '|' + s.hints;
     if(cache.key !== k){ cache.key = k; cache.cp = buildCipher(s); }
@@ -311,5 +326,5 @@ function render(type, s, cache, v, title){
 }
 
 return {RULES, showRules, autoRules, NEW, PLAYABLE, DEFAULTS, fields, render,
-  util:{esc, shuffle, lines, chunk, HEB, FIN, base, isHeb, lettersOf, splitPair, LETTER_NAMES, buildCrossword, buildQuiz, buildCipher, cipherWords, cipherKeyHTML, wheelSVG, WHEEL_COLORS, candleEntries, menorahHTML, cwCluesHTML}};
+  util:{tfEntries, esc, shuffle, lines, chunk, HEB, FIN, base, isHeb, lettersOf, splitPair, LETTER_NAMES, buildCrossword, buildQuiz, buildCipher, cipherWords, cipherKeyHTML, wheelSVG, WHEEL_COLORS, candleEntries, menorahHTML, cwCluesHTML}};
 })();
