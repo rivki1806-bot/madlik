@@ -22,7 +22,7 @@ const API2 = () => String(window.MADLIK_API2 || '').trim();
 const apiPost2 = body => fetch(API2(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 const apiPost = body => fetch(API(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 // טפסים ותוכן: נשמרים בשרת של גוגל כשהוא מחובר, ואחרת רק בדפדפן הזה
-const APP_V = 236; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
+const APP_V = 237; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
 (function versionCheck(){
   const check = () => { try{ fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
     if(!j || !(+j.v > APP_V)) return;
@@ -2294,7 +2294,7 @@ const PROMOS = [
   const KEY = 'madlik_promo_closed';
   if(ADMIN_PAGE) return;
   try{ if(sessionStorage.getItem(KEY)) return; }catch(e){} // מי שסגרה חלון לא תראה עוד אחד באותה גלישה
-  const now = Date.now(), live = PROMOS.filter(p => now >= new Date(p.from).getTime() && now < new Date(p.until).getTime());
+  const now = Date.now(), live = PROMOS.filter(p => p.id === 'nuget' && now >= new Date(p.from).getTime() && now < new Date(p.until).getTime());
   if(!live.length) return;
   let turn = 0; try{ turn = +localStorage.getItem('madlik_promo_turn') || 0; localStorage.setItem('madlik_promo_turn', String(turn + 1)); }catch(e){}
   const P = live[turn % live.length];
