@@ -388,10 +388,10 @@ function mount(host, opts){
       await document.fonts.ready;
       let url;
       try{
-        if(!window.htmlToImage) await loadScript('https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js');
+        if(!window.htmlToImage) await loadScript('js/vendor/html-to-image.js?v=1').catch(() => loadScript('https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js'));
         url = await window.htmlToImage.toPng(c, {pixelRatio:2.4, cacheBust:true, width:W, height:H});
       }catch(err){
-        if(!window.html2canvas) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+        if(!window.html2canvas) await loadScript('js/vendor/html2canvas.min.js?v=1').catch(() => loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'));
         url = (await window.html2canvas(c, {scale:2.4, backgroundColor:null, useCORS:true})).toDataURL('image/png');
       }
       const a = document.createElement('a'); a.href = url; a.download = 'madlik-design.png'; a.click(); if(window.countDoc) countDoc('dl', 'edit'); toast('התמונה ירדה'); celebrate();

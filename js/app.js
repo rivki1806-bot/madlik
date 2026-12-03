@@ -22,7 +22,7 @@ const API2 = () => String(window.MADLIK_API2 || '').trim();
 const apiPost2 = body => fetch(API2(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 const apiPost = body => fetch(API(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 // טפסים ותוכן: נשמרים בשרת של גוגל כשהוא מחובר, ואחרת רק בדפדפן הזה
-const APP_V = 235; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
+const APP_V = 236; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
 (function versionCheck(){
   const check = () => { try{ fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
     if(!j || !(+j.v > APP_V)) return;
@@ -164,6 +164,9 @@ function withCredit(html){
   else if(!t.querySelector('.sheet-credit')) t.insertAdjacentHTML('beforeend', line.replace('sheet-credit', 'sheet-credit solo'));
   return t.innerHTML;
 }
+/* טעינת ספריות להורדה (תמונה / PDF): קודם מהאתר עצמו, כך שזה עובד גם בנטפרי ובחיבור חלש, ורק אם נכשל מהאינטרנט */
+const VENDOR = {html2canvas:['js/vendor/html2canvas.min.js?v=1','https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'], jspdf:['js/vendor/jspdf.umd.min.js?v=1','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js']};
+const loadVendor = (name, test) => new Promise((ok, no) => { if(test()) return ok(); const srcs = VENDOR[name].slice(); const next = () => { const src = srcs.shift(); if(!src) return no(new Error('load ' + name)); const sc = document.createElement('script'); sc.src = src; sc.onload = () => test() ? ok() : next(); sc.onerror = () => { sc.remove(); next(); }; document.head.appendChild(sc); }; next(); });
 function printHTML(html, o){
   const root = document.getElementById('printRoot');
   root.innerHTML = (o && o.credit === false) ? html : withCredit(html); // במדור המיתוג אין קרדיט
@@ -1186,7 +1189,7 @@ pages.design.after = ([id], q) => {
       window.html2canvas(d, {scale:2, backgroundColor:'#ffffff'}).then(cv=>{ d.style.zoom = z; const a = document.createElement('a'); a.download = 'madlik-'+t.id+'.png'; a.href = cv.toDataURL('image/png'); a.click(); }); };
     if(window.html2canvas) return go();
     toast('מכינה את התמונה...');
-    const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; sc.onload = go; sc.onerror = () => toast('לא הצלחתי לטעון – נסה הדפסה ל-PDF'); document.head.appendChild(sc);
+    loadVendor('html2canvas', () => window.html2canvas).then(go).catch(() => toast('לא הצלחתי להכין את התמונה. אפשר ללחוץ על הדפסה ולבחור שמירה כ־PDF'));
   };
 };
 
@@ -1489,7 +1492,7 @@ const miniPdf = async btn => {
   const load = (src, test) => new Promise((ok, no) => { if(test()) return ok(); const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   btn.disabled = true; toast('מכינה את קובץ ה־PDF...');
   try{
-    await load('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => window.jspdf);
+    await loadVendor('jspdf', () => window.jspdf);
     const pdf = new window.jspdf.jsPDF({orientation:'p', unit:'mm', format:'a4'}), W = 92, H = 62.6, gx = 4, gy = 4, x0 = (210 - 2 * W - gx) / 2, y0 = (297 - 4 * H - 3 * gy) / 2;
     for(let i = 0; i < MINI.length; i++){
       if(i && i % 8 === 0) pdf.addPage();
@@ -1540,7 +1543,7 @@ pages.cards.after = () => {
   document.getElementById('mnGuidePdf').onclick = async e => {
     const btn = e.currentTarget; btn.disabled = true; toast('מכינה את קובץ ה־PDF...');
     try{
-      await new Promise((ok, no) => { if(window.jspdf) return ok(); const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+      await loadVendor('jspdf', () => window.jspdf);
       const im = await guideImg(), cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; cv.getContext('2d').drawImage(im, 0, 0);
       const pdf = new window.jspdf.jsPDF({orientation:'p', unit:'mm', format:'a4'}); pdf.addImage(cv.toDataURL('image/jpeg', .92), 'JPEG', 0, 0, 210, 297); pdf.save('miniatura-guide.pdf'); toast('הקובץ ירד למחשב');
     }catch(err){ toast('לא הצלחתי ליצור PDF. אפשר ללחוץ על "הדפסת דף ההסבר" ולבחור "שמירה כ־PDF"'); }

@@ -81,3 +81,8 @@
 .design.styled .d-foot{position:static;margin-top:.5em;color:var(--d-acc)}
 .design.styled .d-pre{color:var(--d-acc);font-weight:700}
 @media print{.pv-page{box-shadow:none;margin:0;overflow:hidden}}
+
+/* קלפים: ממלאים בדיוק את גובה הדף, כך שהשורה האחרונה לא נחתכת בהדפסה */
+.sheet:has(> .g-cards){display:flex;flex-direction:column}
+.sheet > .g-cards{flex:1 1 auto;min-height:0;grid-auto-rows:1fr}
+.sheet > .g-cards > .g-card{aspect-ratio:auto!important;min-height:0;height:auto}

@@ -87,3 +87,9 @@ html[data-pal] body :is(.box h2,.box h3,.section h2,.empty b,.st-h,.sec-h){color
 html body .nh-door{background:var(--sk-pink)!important;border:1px solid transparent!important}
 html body .nh-door:hover{border-color:var(--sk-orange)!important}
 html body .nh-step{background:var(--sk-pink-2)!important}
+
+/* הדפסה: רק מה שב-printRoot. הכלל הזה חזק מספיק כדי שכותרת האתר והעיגולים לא יודפסו מעל הדף */
+@media print{
+  html body > *:not(.print-root):not(#printRoot){display:none!important}
+  html body > .print-root{display:block!important}
+}
