@@ -272,3 +272,23 @@ html[data-pal=logo] .ad-card:not(.ad-img){padding-top:40px!important}
 .me-card .me-code{font:800 1.8rem/1.2 'Rubik',sans-serif;letter-spacing:.35em;text-align:center}
 .me-card .gp-link{display:block;margin:10px auto 0;background:none;border:0;color:#4b5399;text-decoration:underline;cursor:pointer;font:600 .95rem inherit}
 .me-card .fb-send.is-busy{opacity:.6;pointer-events:none}
+
+/* ===== דף סליקה: גישה מלאה ===== */
+.acc-wrap{display:grid;gap:20px;max-width:620px;margin:0 auto;padding:clamp(20px,4vw,40px) 0 60px}
+.acc-card{padding:clamp(22px,4vw,34px);border-radius:26px;background:#fff;border:2px solid #F7DDE2}
+.acc-card h2{margin:0 0 12px;font-size:1.35rem}
+.acc-price{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:18px;padding:16px;border-radius:20px;background:#FFFAF5}
+.acc-price b{font-size:2.6rem;line-height:1.1;color:#F47A2E}
+.acc-price span{font-size:.95rem;opacity:.8}
+.acc-list{margin:0 0 14px;padding:0 20px 0 0;line-height:1.7}
+.acc-free{margin:0 0 18px;padding:10px 14px;border-radius:14px;background:#FFFAF5;font-size:.95rem}
+.acc-f{display:block;margin-bottom:12px}.acc-f span{display:block;margin-bottom:4px;font-weight:700;font-size:.95rem}
+.acc-f input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:2px solid #e6dcd3;font:inherit;background:#fff}
+.acc-f input:focus-visible{outline:3px solid #F47A2E;outline-offset:1px}
+.acc-go{width:100%;padding:14px;font-size:1.1rem}
+.acc-err{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:#fde8e8;color:#8a1c1c;font-weight:700}
+.acc-note{margin:12px 0 0;font-size:.85rem;opacity:.75;text-align:center}
+.acc-restore p{margin:0 0 12px}
+
+.promo-body-pay{padding-top:38px}
+.promo-body-pay h2{margin:4px 0 14px;font-size:clamp(1.5rem,5vw,1.9rem)}

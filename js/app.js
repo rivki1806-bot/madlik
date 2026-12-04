@@ -22,7 +22,7 @@ const API2 = () => String(window.MADLIK_API2 || '').trim();
 const apiPost2 = body => fetch(API2(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 const apiPost = body => fetch(API(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 // טפסים ותוכן: נשמרים בשרת של גוגל כשהוא מחובר, ואחרת רק בדפדפן הזה
-const APP_V = 237; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
+const APP_V = 239; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
 (function versionCheck(){
   const check = () => { try{ fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
     if(!j || !(+j.v > APP_V)) return;
@@ -168,6 +168,7 @@ function withCredit(html){
 const VENDOR = {html2canvas:['js/vendor/html2canvas.min.js?v=1','https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'], jspdf:['js/vendor/jspdf.umd.min.js?v=1','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js']};
 const loadVendor = (name, test) => new Promise((ok, no) => { if(test()) return ok(); const srcs = VENDOR[name].slice(); const next = () => { const src = srcs.shift(); if(!src) return no(new Error('load ' + name)); const sc = document.createElement('script'); sc.src = src; sc.onload = () => test() ? ok() : next(); sc.onerror = () => { sc.remove(); next(); }; document.head.appendChild(sc); }; next(); });
 function printHTML(html, o){
+  if(window.madlikGate && !window.madlikGate('print')) return;
   const root = document.getElementById('printRoot');
   root.innerHTML = (o && o.credit === false) ? html : withCredit(html); // במדור המיתוג אין קרדיט
   if(o && o.page) root.insertAdjacentHTML('afterbegin', '<style>@page{size:' + o.page + ';margin:' + (o.margin || 0) + 'mm}</style>');
@@ -457,7 +458,9 @@ pages.game.after = ([id]) => {
   const t = document.getElementById('triviaPlay');
   if(t) t.onclick = () => {
     let i = 0, showA = false;
-    const ov = overlay(); const draw = () => { const [q,a] = g.qa[i]; ov.body.innerHTML = `<p>שאלה ${i+1} מתוך ${g.qa.length}</p><div class="big-card" style="font-size:clamp(1.4rem,4vw,2.4rem)">${esc(showA?a:q)}</div><div class="btn-row"><button class="btn btn-light" data-a="prev">הקודמת</button><button class="btn btn-gold" data-a="ans">${showA?'לשאלה':'הצגת תשובה'}</button><button class="btn btn-light" data-a="next">הבאה</button></div>`; };
+    if(window.madlikPlayStart) window.madlikPlayStart('play-trivia-' + g.id);
+    const ov = overlay(); if(window.madlikPlayStart){ const iv = setInterval(() => { if(!document.body.contains(ov.el)){ clearInterval(iv); window.madlikPlayStop(); } }, 1000); }
+    const draw = () => { const [q,a] = g.qa[i]; ov.body.innerHTML = `<p>שאלה ${i+1} מתוך ${g.qa.length}</p><div class="big-card" style="font-size:clamp(1.4rem,4vw,2.4rem)">${esc(showA?a:q)}</div><div class="btn-row"><button class="btn btn-light" data-a="prev">הקודמת</button><button class="btn btn-gold" data-a="ans">${showA?'לשאלה':'הצגת תשובה'}</button><button class="btn btn-light" data-a="next">הבאה</button></div>`; };
     ov.body.onclick = e => { const a = e.target.dataset.a; if(a==='ans') showA=!showA; if(a==='next'&&i<g.qa.length-1){i++;showA=false;} if(a==='prev'&&i>0){i--;showA=false;} draw(); };
     draw();
   };
@@ -1560,6 +1563,11 @@ pages.paid = (p, q) => '<div class="wrap pay-wrap"><div class="pay-card" id="pay
 pages.paid.after = (p, q) => {
   const card = document.getElementById('payCard'); if(!card) return;
   const ad = q.ad, pid = q['OG-PaymentID'] || q.OG_PaymentID;
+  if(q.acc){
+    if(!pid || !API()) return show('❓', 'לא מצאנו פרטי תשלום', 'אם שילמת ועדיין לא נפתחה הגישה, כתבו לנו ונטפל בזה מיד.', '<a class="btn btn-gold" href="mailto:' + ADS_EMAIL + '">כתבו לנו</a>');
+    return apiPost({action:'accessConfirm', acc:q.acc, paymentId:pid}).then(r => { if(!r.ok || !r.token) throw new Error(r.error || 'שגיאה'); window.madlikSetAccess(r.token); show('🎉', 'התשלום התקבל, והגישה פתוחה!', 'כל המשחקים וההדפסות פתוחים בלי הגבלה. שלחנו למייל חשבונית וקישור לפתיחת הגישה במכשיר אחר.', '<a class="btn btn-gold" href="#/games">למשחקים</a> <a class="btn btn-light" href="#/">לעמוד הבית</a>'); })
+      .catch(err => show('⚠️', 'עוד לא הצלחנו לאמת את התשלום', 'אם חויבת, אל תדאגי: הגישה תיפתח. אפשר לנסות לרענן את העמוד, או לכתוב לנו ונטפל בזה מיד. (' + esc((err && err.message) || '') + ')', '<a class="btn btn-gold" href="mailto:' + ADS_EMAIL + '">כתבו לנו</a>'));
+  }
   const show = (ico, title, text, extra) => { card.innerHTML = '<div class="pay-ico" aria-hidden="true">' + ico + '</div><h1>' + title + '</h1><p>' + text + '</p>' + (extra || '<a class="btn btn-gold" href="#/">לעמוד הבית</a>'); };
   if(!ad && !pid) return show('🎉', 'תודה! התשלום התקבל', 'נעלה את העסק לאתר מדליק תוך יום עבודה, ונשלח לך הודעה כשהוא באוויר. החשבונית נשלחת אליך במייל מסאמיט. רוצים להוסיף תמונה או קישור? פשוט כתבו לנו.', '<a class="btn btn-gold" href="mailto:' + ADS_EMAIL + '">כתבו לנו</a> <a class="btn btn-light" href="#/">לעמוד הבית</a>');
   if(!ad || !pid || !API()) return show('❓', 'לא מצאנו פרטי תשלום', 'אם שילמת ועדיין לא קיבלת אישור, כתבי לנו ונטפל בזה מיד.', '<a class="btn btn-gold" href="mailto:' + ADS_EMAIL + '">כתבו לנו</a>');
@@ -1567,6 +1575,68 @@ pages.paid.after = (p, q) => {
     if(!r.ok) throw new Error(r.error || 'שגיאה');
     show('🎉', 'התשלום התקבל, והעסק מפורסם!', (r.biz ? esc(r.biz) + ' מופיע עכשיו באתר מדליק. ' : '') + 'שלחנו אישור למייל, והחשבונית תגיע ממערכת סאמיט. נשמח להוסיף לכרטיס תמונה וקישור: פשוט השיבו למייל האישור.', '<a class="btn btn-gold" href="#/suppliers">לראות את הכרטיס שלי</a>');
   }).catch(err => show('⚠️', 'עוד לא הצלחנו לאמת את התשלום', 'אם חויבת, אל תדאגי: נבדוק ונפרסם אותך ידנית. כתבו לנו ונטפל בזה מיד. (' + esc((err && err.message) || '') + ')', '<a class="btn btn-gold" href="mailto:' + ADS_EMAIL + '">כתבו לנו</a>'));
+};
+
+/* ===== גישה מלאה בתשלום חד פעמי: דף סליקה ===== */
+const ACCESS_PRICE = 10;
+pages.pay = (p, q) => {
+  const has = window.madlikHasAccess && window.madlikHasAccess();
+  if(has) return '<div class="wrap pay-wrap"><div class="pay-card"><div class="pay-ico" aria-hidden="true">✅</div><h1>הגישה שלך פתוחה</h1><p>כל המשחקים, ההדפסות וההורדות פתוחים בלי הגבלה. תהנו!</p><a class="btn btn-gold" href="#/games">למשחקים</a> <a class="btn btn-light" href="#/">לעמוד הבית</a></div></div>';
+  return pageHead('גישה מלאה למדליק', 'תשלום אחד, וכל המשחקים וההדפסות פתוחים.', 'גישה מלאה') + `<div class="wrap acc-wrap">
+    <section class="acc-card" aria-labelledby="accT">
+      <div class="acc-price"><b>${ACCESS_PRICE} ₪</b><span>תשלום חד פעמי · בלי חידוש אוטומטי</span></div>
+      <h2 id="accT">מה מקבלים?</h2>
+      <ul class="acc-list">
+        <li>כל המשחקים על המסך, בלי הגבלת זמן</li>
+        <li>הדפסה והורדה של כל החומרים: פעילויות, קלפים, מתכונים, הוראות, חוברות ודפי צביעה</li>
+        <li>סטודיו מיתוג: הדפסה והורדה של כל העיצובים</li>
+        <li>חשבונית במייל, וקישור לפתיחת הגישה במכשיר אחר</li>
+      </ul>
+      <p class="acc-free">בלי לשלם אפשר להמשיך לגלוש, לקרוא מתכונים ולשחק עד 3 דקות בכל משחק.</p>
+      <form id="accForm" novalidate>
+        <label class="acc-f"><span>שם (לא חובה)</span><input name="name" autocomplete="name" maxlength="80"></label>
+        <label class="acc-f"><span>מייל (לשם שליחת החשבונית והקישור)</span><input name="email" type="email" autocomplete="email" dir="ltr" required placeholder="name@example.com"></label>
+        <p class="acc-err" id="accErr" role="alert" hidden></p>
+        <button type="submit" class="btn btn-gold acc-go" id="accGo">לתשלום מאובטח ב־${ACCESS_PRICE} ₪ ←</button>
+        <p class="acc-note">התשלום מתבצע בדף הסליקה המאובטח של סאמיט. פרטי האשראי לא עוברים דרך האתר שלנו.</p>
+      </form>
+    </section>
+    <section class="acc-card acc-restore" id="accRestore" aria-labelledby="accRT">
+      <h2 id="accRT">כבר שילמתי</h2>
+      <p>הכניסו את המייל ששילמתם איתו, ונשלח אליו קישור שפותח את הגישה במכשיר הזה.</p>
+      <form id="accRForm" novalidate>
+        <label class="acc-f"><span>מייל</span><input name="email" type="email" autocomplete="email" dir="ltr" required></label>
+        <p class="acc-err" id="accRErr" role="status" hidden></p>
+        <button type="submit" class="btn btn-light" id="accRGo">שלחו לי קישור</button>
+      </form>
+    </section></div>`;
+};
+pages.pay.after = (p, q) => {
+  const f = document.getElementById('accForm'); if(!f) return;
+  const err = document.getElementById('accErr'), go = document.getElementById('accGo'), bad = m => { err.textContent = m; err.hidden = !m; };
+  f.onsubmit = e => { e.preventDefault(); bad('');
+    const email = f.email.value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return bad('צריך כתובת מייל תקינה, כדי שנוכל לשלוח חשבונית');
+    if(!API()) return bad('התשלום לא זמין כרגע. נסו שוב בעוד רגע');
+    go.disabled = true; go.textContent = 'פותחים את דף התשלום...';
+    apiPost({action:'accessStart', email, name:f.name.value.trim()}).then(r => { if(!r.ok || !r.url) throw new Error(r.error || 'שגיאה'); location.href = r.url; })
+      .catch(x => { go.disabled = false; go.textContent = 'לתשלום מאובטח ב־' + ACCESS_PRICE + ' ₪ ←'; bad(String((x && x.message) || 'לא הצלחנו לפתוח את דף התשלום')); });
+  };
+  const rf = document.getElementById('accRForm'), rerr = document.getElementById('accRErr');
+  rf.onsubmit = e => { e.preventDefault(); const email = rf.email.value.trim(); rerr.hidden = false;
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ rerr.textContent = 'צריך כתובת מייל תקינה'; return; }
+    rerr.textContent = 'שולחים...';
+    apiPost({action:'accessRestore', email}).then(r => { rerr.textContent = r.ok ? 'אם המייל הזה שילם אצלנו, נשלח אליו עכשיו קישור. כדאי לבדוק גם בספאם.' : (r.error || 'שגיאה'); }).catch(() => { rerr.textContent = 'לא הצלחנו לשלוח. נסו שוב בעוד רגע'; }); };
+  if(q.restore){ const r = document.getElementById('accRestore'); if(r) r.scrollIntoView({behavior:'smooth', block:'center'}); }
+};
+/* קישור מהמייל: פותח את הגישה במכשיר הזה */
+pages.access = () => '<div class="wrap pay-wrap"><div class="pay-card" id="payCard" role="status"><div class="pay-ico" aria-hidden="true">⏳</div><h1>פותחים את הגישה...</h1></div></div>';
+pages.access.after = (p, q) => {
+  const card = document.getElementById('payCard'), t = String(q.t || '');
+  const show = (ico, title, text) => { card.innerHTML = '<div class="pay-ico" aria-hidden="true">' + ico + '</div><h1>' + title + '</h1><p>' + text + '</p><a class="btn btn-gold" href="#/games">למשחקים</a> <a class="btn btn-light" href="#/">לעמוד הבית</a>'; };
+  if(!/^[0-9a-z]{20,60}$/.test(t) || !API()) return show('❓', 'הקישור לא תקין', 'אפשר לבקש קישור חדש בדף התשלום, תחת "כבר שילמתי".');
+  apiPost({action:'accessCheck', t}).then(r => { if(!r.ok) throw 0; window.madlikSetAccess(t); show('✅', 'הגישה נפתחה!', 'כל המשחקים וההדפסות פתוחים במכשיר הזה.'); })
+    .catch(() => show('⚠️', 'לא הצלחנו לפתוח את הגישה', 'אפשר לבקש קישור חדש בדף התשלום, תחת "כבר שילמתי".'));
 };
 
 pages.submit = () => `<div class="sb-page">
@@ -2139,7 +2209,7 @@ const routes = [
   [/^\/?$/, 'home'], [/^\/games$/, 'games'], [/^\/game\/(.+)$/, 'game'],
   [/^\/create$/, 'create'], [/^\/create\/(.+)$/, 'creator'], [/^\/studio$/, 'studio'], [/^\/studio\/edit$/, 'edit'], [/^\/studio\/(.+)$/, 'design'],
   [/^\/recipes$/, 'recipes'], [/^\/recipe\/(.+)$/, 'recipe'], [/^\/suppliers$/, 'suppliers'],
-  [/^\/supplier\/(.+)$/, 'supplier'], [/^\/advertise$/, 'advertise'], [/^\/submit$/, 'submit'], [/^\/me$/, 'me'], [/^\/admin$/, 'admin'], [/^\/family-bingo$/, 'famBingo'], [/^\/paid$/, 'paid'], [/^\/maalot$/, 'maalot'], [/^\/cards$/, 'cards']
+  [/^\/supplier\/(.+)$/, 'supplier'], [/^\/advertise$/, 'advertise'], [/^\/submit$/, 'submit'], [/^\/me$/, 'me'], [/^\/admin$/, 'admin'], [/^\/family-bingo$/, 'famBingo'], [/^\/paid$/, 'paid'], [/^\/pay$/, 'pay'], [/^\/access$/, 'access'], [/^\/maalot$/, 'maalot'], [/^\/cards$/, 'cards']
 ];
 function render(){
   clearInterval(window.__adTimer);
@@ -2155,7 +2225,8 @@ function render(){
   app.innerHTML = name ? pages[name](params, q) : notFound(true);
   if(name && pages[name].after) pages[name].after(params, q);
   let isAdmin = false; try{ isAdmin = !!sessionStorage.getItem('madlik_admin'); }catch(e){}
-  gameEnd(); if(name === 'game') gameStart(params[0]); else if(name === 'creator' && params[0] && (canPlay(params[0]) || params[0] === 'battle')) gameStart('play-' + params[0]);
+  gameEnd(); if(window.madlikPlayStop) window.madlikPlayStop(); if(!ADMIN_PAGE && window.madlikPlayStart && name === 'creator' && params[0] && (canPlay(params[0]) || params[0] === 'battle')) window.madlikPlayStart('play-' + params[0]);
+  if(name === 'game') gameStart(params[0]); else if(name === 'creator' && params[0] && (canPlay(params[0]) || params[0] === 'battle')) gameStart('play-' + params[0]);
   if(!isAdmin && !ADMIN_PAGE) countHit(name, params, path);
   if(!ADMIN_PAGE){ const T = {games:'משחקים על המסך שניתנים גם להדפסה', famBingo:'בינגו תמונות משפחתיות', game:'משחק לערב לביבות', create:'פעילויות להדפסה בהתאמה אישית', creator:'יצירת משחק אישי', recipes:'מתכונים לערב לביבות', recipe:'מתכון לביבות', suppliers:'נותני שירות לערב לביבות', supplier:'בעל עסק לערב לביבות', studio:'סטודיו מיתוג', design:'סטודיו מיתוג', edit:'סטודיו מיתוג', advertise:'רוצים לפרסם?', submit:'שליחת רעיון', me:'האזור שלי'}; document.title = T[name] ? T[name] + ' | מדליק' : 'מדליק – כל מה שצריך לערב לביבות | משחקים, מתכונים ומיתוג'; }
   if(!ADMIN_PAGE){ try{ const kind = {game:['games','משחק לערב לביבות'], recipe:['recipes','מתכון לערב לביבות'], supplier:['suppliers','בעל עסק לערב לביבות']}[name]; let it = kind ? findIn(kind[0], params[0]) : null, tail = kind ? kind[1] : '';
@@ -2276,6 +2347,13 @@ loadRemote();
    כל חלון פעיל רק בין from ל־until (שעון ישראל). כשיש יותר מחלון פעיל אחד, בכל כניסה קופץ חלון אחר, לסירוגין, כדי ששני העסקים יקבלו חשיפה שווה.
    מי שסגרה חלון לא תראה חלון מבצע נוסף באותה גלישה */
 const PROMOS = [
+  {id:'pay', from:'2026-11-01T00:00:00+02:00', until:'2026-12-20T00:00:00+02:00', // חלון הכניסה: עלות כניסה בחנוכה
+   html:'<div class="promo-body-pay"><p class="promo-kick">חנוכה שמח!</p><h2 id="prT">כניסה לכל המשחקים: 10 ₪ בלבד</h2>' +
+     '<p class="promo-txt">בימי החנוכה עלות הכניסה לכל המשחקים היא <b>10 ש״ח בלבד</b>.</p>' +
+     '<p class="promo-txt">משלמים פעם אחת 10 ש״ח, ואפשר <b>לשחק על המסך, להדפיס ולהוריד</b> את כל המשחקים ללא הגבלה.</p>' +
+     '<p class="promo-txt"><b>שימו לב:</b> אנחנו רוצים שתבדקו אם המשחק על המסך מתאים לכם, ולכן אפשרנו לכם לבדוק כל משחק 3 דקות בחינם לגמרי!</p>' +
+     '<a class="promo-go" href="#/pay"><span>לתשלום ולכניסה מלאה</span><i aria-hidden="true">←</i></a>' +
+     '<p class="promo-small">אפשר גם להמשיך לגלוש באתר בלי לשלם</p></div>'},
   {id:'nuget', sup:'bmwi4bopc', from:'2026-11-20T00:00:00+02:00', until:'2026-12-05T00:00:00+02:00', // נוגט חוזר ומתחלף עם ספוקן ארט, עד סוף כ״ד בכסלו
    html:'<div class="promo-hero"><img src="img/promo/nuget-hanukkah.webp" alt="משפחה סביב שולחן חנוכה עם סופגניות ומנות של נוגט" width="920" height="614" onerror="this.parentNode.style.display=\'none\'"><span class="ph-badge" aria-hidden="true">10%<small>הנחה</small></span></div>' +
      '<p class="promo-kick">מבצע חנוכה</p><h2 id="prT">למגיעים דרך אתר מדליק</h2>' +
@@ -2294,24 +2372,27 @@ const PROMOS = [
   const KEY = 'madlik_promo_closed';
   if(ADMIN_PAGE) return;
   try{ if(sessionStorage.getItem(KEY)) return; }catch(e){} // מי שסגרה חלון לא תראה עוד אחד באותה גלישה
-  const now = Date.now(), live = PROMOS.filter(p => p.id === 'nuget' && now >= new Date(p.from).getTime() && now < new Date(p.until).getTime());
+  const now = Date.now(), live = PROMOS.filter(p => (p.id === 'nuget' || p.id === 'pay') && now >= new Date(p.from).getTime() && now < new Date(p.until).getTime());
   if(!live.length) return;
   let turn = 0; try{ turn = +localStorage.getItem('madlik_promo_turn') || 0; localStorage.setItem('madlik_promo_turn', String(turn + 1)); }catch(e){}
-  const P = live[turn % live.length];
+  live.sort((x, y) => (x.id === 'pay' ? -1 : 0) - (y.id === 'pay' ? -1 : 0)); // קודם חלון התשלום, ואחריו נוגט
+  let P = live[0], idx = 0;
   let tries = 0;
   // קופץ 3 שניות אחרי הכניסה לאתר, בכל דף שהגולשת נמצאת בו, גם מעל משחק, סיור או חלון אחר
   const show = () => {
     if(document.querySelector('.promo-ov')) return;
+    P = live[idx];
+    if(/^#\/(pay|paid|access)/.test(location.hash)){ if(tries++ < 200) setTimeout(show, 3000); return; } // לא מקפיצים חלונות על דף התשלום
     if(/^#\/admin/.test(location.hash)){ if(tries++ < 200) setTimeout(show, 3000); return; }
     const ov = document.createElement('div'); ov.className = 'promo-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'prT');
     ov.innerHTML = '<div class="promo-card promo-nuget promo-' + P.id + '"><button type="button" class="promo-x" aria-label="סגירה">×</button>' + P.html + '</div>';
     document.body.appendChild(ov); document.body.classList.add('bn-lock');
-    const close = () => { try{ sessionStorage.setItem(KEY, '1'); }catch(e){} document.removeEventListener('keydown', key); document.body.classList.remove('bn-lock'); ov.classList.add('out'); setTimeout(() => ov.remove(), 260); };
+    const close = () => { if(idx + 1 >= live.length){ try{ sessionStorage.setItem(KEY, '1'); }catch(e){} } else { idx++; setTimeout(show, 700); } document.removeEventListener('keydown', key); document.body.classList.remove('bn-lock'); ov.classList.add('out'); setTimeout(() => ov.remove(), 260); };
     const key = e => { if(e.key === 'Escape') close(); };
     document.addEventListener('keydown', key);
     ov.addEventListener('click', e => {
       if(e.target === ov || e.target.closest('.promo-x')) return close();
-      if(e.target.closest('.promo-go')){ countClick('pop', P.sup); setTimeout(close, 150); }
+      if(e.target.closest('.promo-go')){ if(P.sup) countClick('pop', P.sup); idx = live.length; setTimeout(close, 150); }
       else if(e.target.closest('.promo-rec')) countClick('pop', P.sup);
     });
     ov.querySelector('.promo-go').focus({preventScroll:true});

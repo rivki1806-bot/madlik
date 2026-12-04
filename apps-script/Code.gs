@@ -119,6 +119,10 @@ function doPost(e) {
     }
 
     if (/^me(Start|Code|Verify|Load|Save)$/.test(String(d.action))) return me_(d); // אזור אישי בענן (Me.gs)
+    if (d.action === 'accessStart') return accessStart_(d);
+    if (d.action === 'accessConfirm') return accessConfirm_(d);
+    if (d.action === 'accessCheck') return accessCheck_(d);
+    if (d.action === 'accessRestore') return accessRestore_(d);
     if (d.action === 'startPay') return startPay_(d);
     if (d.action === 'confirmPay') return confirmPay_(d);
 

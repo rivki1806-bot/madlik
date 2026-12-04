@@ -381,6 +381,7 @@ function mount(host, opts){
   }
   function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
   async function exportPNG(){
+    if(window.madlikGate && !window.madlikGate('print')) return;
     select(null); say('מכינה את התמונה...'); toast('מכינה את התמונה...');
     const hold = document.createElement('div'); hold.style.cssText = `position:fixed;left:-20000px;top:0;width:${W}px;height:${H}px;direction:ltr`;
     const c = cleanClone(0); hold.appendChild(c); document.body.appendChild(hold);
@@ -399,6 +400,7 @@ function mount(host, opts){
     hold.remove();
   }
   function printDesign(){
+    if(window.madlikGate && !window.madlikGate('print')) return;
     select(null); const f = fmtById(S.fmt), kk = (f.w * 96 / 25.4) / W;
     const root2 = document.getElementById('printRoot'); const c = cleanClone(kk);
     root2.innerHTML = ''; const box = document.createElement('div'); box.className = 'ed-print'; box.style.cssText = `width:${f.w}mm;height:${f.h}mm`; box.appendChild(c); root2.appendChild(box);
