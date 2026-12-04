@@ -1563,12 +1563,17 @@ pages.paid = (p, q) => '<div class="wrap pay-wrap"><div class="pay-card" id="pay
 pages.paid.after = (p, q) => {
   const card = document.getElementById('payCard'); if(!card) return;
   const ad = q.ad, pid = q['OG-PaymentID'] || q.OG_PaymentID;
+  const show = (ico, title, text, extra) => { card.innerHTML = '<div class="pay-ico" aria-hidden="true">' + ico + '</div><h1>' + title + '</h1><p>' + text + '</p>' + (extra || '<a class="btn btn-gold" href="#/">לעמוד הבית</a>'); };
+  if(q.full){
+    if(String(q.full) !== String(window.MADLIK_ACCESS_CODE || '-')) return show('❓', 'לא מצאנו פרטי תשלום', 'אם שילמת ועדיין לא נפתחה הגישה, כתבו לנו ונטפל בזה מיד.', '<a class="btn btn-gold" href="mailto:' + ADS_EMAIL + '">כתבו לנו</a>');
+    window.madlikSetAccess('pl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 14));
+    return show('🎉', 'תודה! הגישה פתוחה', 'כל המשחקים, ההדפסות וההורדות פתוחים במכשיר הזה בלי הגבלה. החשבונית נשלחת אליכם במייל מסאמיט.', '<a class="btn btn-gold" href="#/games">למשחקים</a> <a class="btn btn-light" href="#/">לעמוד הבית</a>');
+  }
   if(q.acc){
     if(!pid || !API()) return show('❓', 'לא מצאנו פרטי תשלום', 'אם שילמת ועדיין לא נפתחה הגישה, כתבו לנו ונטפל בזה מיד.', '<a class="btn btn-gold" href="mailto:' + ADS_EMAIL + '">כתבו לנו</a>');
     return apiPost({action:'accessConfirm', acc:q.acc, paymentId:pid}).then(r => { if(!r.ok || !r.token) throw new Error(r.error || 'שגיאה'); window.madlikSetAccess(r.token); show('🎉', 'התשלום התקבל, והגישה פתוחה!', 'כל המשחקים וההדפסות פתוחים בלי הגבלה. שלחנו למייל חשבונית וקישור לפתיחת הגישה במכשיר אחר.', '<a class="btn btn-gold" href="#/games">למשחקים</a> <a class="btn btn-light" href="#/">לעמוד הבית</a>'); })
       .catch(err => show('⚠️', 'עוד לא הצלחנו לאמת את התשלום', 'אם חויבת, אל תדאגי: הגישה תיפתח. אפשר לנסות לרענן את העמוד, או לכתוב לנו ונטפל בזה מיד. (' + esc((err && err.message) || '') + ')', '<a class="btn btn-gold" href="mailto:' + ADS_EMAIL + '">כתבו לנו</a>'));
   }
-  const show = (ico, title, text, extra) => { card.innerHTML = '<div class="pay-ico" aria-hidden="true">' + ico + '</div><h1>' + title + '</h1><p>' + text + '</p>' + (extra || '<a class="btn btn-gold" href="#/">לעמוד הבית</a>'); };
   if(!ad && !pid) return show('🎉', 'תודה! התשלום התקבל', 'נעלה את העסק לאתר מדליק תוך יום עבודה, ונשלח לך הודעה כשהוא באוויר. החשבונית נשלחת אליך במייל מסאמיט. רוצים להוסיף תמונה או קישור? פשוט כתבו לנו.', '<a class="btn btn-gold" href="mailto:' + ADS_EMAIL + '">כתבו לנו</a> <a class="btn btn-light" href="#/">לעמוד הבית</a>');
   if(!ad || !pid || !API()) return show('❓', 'לא מצאנו פרטי תשלום', 'אם שילמת ועדיין לא קיבלת אישור, כתבי לנו ונטפל בזה מיד.', '<a class="btn btn-gold" href="mailto:' + ADS_EMAIL + '">כתבו לנו</a>');
   apiPost({action:'confirmPay', ad, paymentId:pid}).then(r => {
@@ -1590,12 +1595,11 @@ pages.pay = (p, q) => {
         <li>כל המשחקים על המסך, בלי הגבלת זמן</li>
         <li>הדפסה והורדה של כל החומרים: פעילויות, קלפים, מתכונים, הוראות, חוברות ודפי צביעה</li>
         <li>סטודיו מיתוג: הדפסה והורדה של כל העיצובים</li>
-        <li>חשבונית במייל, וקישור לפתיחת הגישה במכשיר אחר</li>
+        <li>חשבונית במייל</li>
       </ul>
       <p class="acc-free">בלי לשלם אפשר להמשיך לגלוש, לקרוא מתכונים ולשחק עד 3 דקות בכל משחק.</p>
       <form id="accForm" novalidate>
-        <label class="acc-f"><span>שם (לא חובה)</span><input name="name" autocomplete="name" maxlength="80"></label>
-        <label class="acc-f"><span>מייל (לשם שליחת החשבונית והקישור)</span><input name="email" type="email" autocomplete="email" dir="ltr" required placeholder="name@example.com"></label>
+        ${window.MADLIK_PAY ? '<label class="acc-f"><span>שם (לא חובה)</span><input name="name" autocomplete="name" maxlength="80"></label><label class="acc-f"><span>מייל (לשם שליחת החשבונית והקישור)</span><input name="email" type="email" autocomplete="email" dir="ltr" required placeholder="name@example.com"></label>' : ''}
         <p class="acc-err" id="accErr" role="alert" hidden></p>
         <button type="submit" class="btn btn-gold acc-go" id="accGo">לתשלום מאובטח ב־${ACCESS_PRICE} ₪ ←</button>
         <p class="acc-note">התשלום מתבצע בדף הסליקה המאובטח של סאמיט. פרטי האשראי לא עוברים דרך האתר שלנו.</p>
@@ -1603,8 +1607,9 @@ pages.pay = (p, q) => {
     </section>
     <section class="acc-card acc-restore" id="accRestore" aria-labelledby="accRT">
       <h2 id="accRT">כבר שילמתי</h2>
+      ${window.MADLIK_PAY ? '' : '<p>עברתם למכשיר אחר, או שהגישה נמחקה? כתבו לנו עם השם והמייל ששילמתם איתם, ונשלח לכם קישור שפותח את הגישה.</p><a class="btn btn-light" href="mailto:' + ADS_EMAIL + '?subject=' + encodeURIComponent('פתיחת גישה מלאה במדליק') + '">כתבו לנו</a>'}
+      <form id="accRForm" novalidate${window.MADLIK_PAY ? '' : ' hidden'}>
       <p>הכניסו את המייל ששילמתם איתו, ונשלח אליו קישור שפותח את הגישה במכשיר הזה.</p>
-      <form id="accRForm" novalidate>
         <label class="acc-f"><span>מייל</span><input name="email" type="email" autocomplete="email" dir="ltr" required></label>
         <p class="acc-err" id="accRErr" role="status" hidden></p>
         <button type="submit" class="btn btn-light" id="accRGo">שלחו לי קישור</button>
@@ -1615,6 +1620,8 @@ pages.pay.after = (p, q) => {
   const f = document.getElementById('accForm'); if(!f) return;
   const err = document.getElementById('accErr'), go = document.getElementById('accGo'), bad = m => { err.textContent = m; err.hidden = !m; };
   f.onsubmit = e => { e.preventDefault(); bad('');
+    const link = payLinks().Access;
+    if(!window.MADLIK_PAY){ if(!link) return bad('התשלום ייפתח ממש בקרוב. נסו שוב מאוחר יותר'); go.disabled = true; go.textContent = 'מעבירים לדף התשלום...'; location.href = link; return; }
     const email = f.email.value.trim();
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return bad('צריך כתובת מייל תקינה, כדי שנוכל לשלוח חשבונית');
     if(!API()) return bad('התשלום לא זמין כרגע. נסו שוב בעוד רגע');
@@ -1633,6 +1640,7 @@ pages.pay.after = (p, q) => {
 pages.access = () => '<div class="wrap pay-wrap"><div class="pay-card" id="payCard" role="status"><div class="pay-ico" aria-hidden="true">⏳</div><h1>פותחים את הגישה...</h1></div></div>';
 pages.access.after = (p, q) => {
   const card = document.getElementById('payCard'), t = String(q.t || '');
+  if(q.code && String(q.code) === String(window.MADLIK_ACCESS_CODE || '-')){ window.madlikSetAccess('pl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 14)); card.innerHTML = '<div class="pay-ico" aria-hidden="true">✅</div><h1>הגישה נפתחה!</h1><p>כל המשחקים וההדפסות פתוחים במכשיר הזה.</p><a class="btn btn-gold" href="#/games">למשחקים</a>'; return; }
   const show = (ico, title, text) => { card.innerHTML = '<div class="pay-ico" aria-hidden="true">' + ico + '</div><h1>' + title + '</h1><p>' + text + '</p><a class="btn btn-gold" href="#/games">למשחקים</a> <a class="btn btn-light" href="#/">לעמוד הבית</a>'; };
   if(!/^[0-9a-z]{20,60}$/.test(t) || !API()) return show('❓', 'הקישור לא תקין', 'אפשר לבקש קישור חדש בדף התשלום, תחת "כבר שילמתי".');
   apiPost({action:'accessCheck', t}).then(r => { if(!r.ok) throw 0; window.madlikSetAccess(t); show('✅', 'הגישה נפתחה!', 'כל המשחקים וההדפסות פתוחים במכשיר הזה.'); })

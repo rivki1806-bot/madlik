@@ -10,7 +10,8 @@
   function api(body){ var u = String(window.MADLIK_API || '').trim(); if(!u) return Promise.reject(new Error('no api')); return fetch(u, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(function(r){ return r.json(); }); }
   function setToken(t){ ls(AK, t); ls(CK, String(Date.now())); document.documentElement.classList.add('has-access'); closeOverlay(); }
   /* בדיקה פעם ביום שהגישה עדיין תקפה. אם אין חיבור, הגישה נשארת */
-  function recheck(){ var t = token(); if(!t) return; var last = +ls(CK) || 0; if(Date.now() - last < 864e5) return;
+  function recheck(){ var t = token(); if(!t || t.indexOf('pl') === 0) return; // גישה מדף תשלום (בלי API) לא נבדקת מול השרת
+    var last = +ls(CK) || 0; if(Date.now() - last < 864e5) return;
     api({action:'accessCheck', t:t}).then(function(r){ if(r && r.ok) ls(CK, String(Date.now())); else if(r && r.error === 'invalid'){ ls(AK, null); document.documentElement.classList.remove('has-access'); } }).catch(function(){}); }
   if(has()) document.documentElement.classList.add('has-access');
   setTimeout(recheck, 4000);
