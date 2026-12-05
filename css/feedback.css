@@ -292,3 +292,5 @@ html[data-pal=logo] .ad-card:not(.ad-img){padding-top:40px!important}
 
 .promo-body-pay{padding-top:38px}
 .promo-body-pay h2{margin:4px 0 14px;font-size:clamp(1.5rem,5vw,1.9rem)}
+
+.acc-dev{display:block;margin-top:4px;font-size:.82rem;opacity:.7}

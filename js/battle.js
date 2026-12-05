@@ -329,13 +329,19 @@ G.RULES.battle = {title:'איך משחקים קרב המילים?', intro:'מש�
 G.NEW.unshift('battle'); G.PLAYABLE.push('battle');
 G.DEFAULTS.battle = {title:'קרב המילים', words:''};
 const f0 = G.fields; G.fields = (type, s) => type === 'battle' ? `<label>מילים להסבר, לפנטומימה ולזיכרון (לא חובה) <span class="hint">שורה לכל מילה או עם פסיקים. אפשר גם 100 בבת אחת. בלי מילים, משחקים עם המאגר המוכן. מילים לטאבו, שלישיות ל"מה הקשר" וקטגוריות לאתגר בזק כותבים אחרי שלוחצים "מתחילים בקרב", בתיבה הנפרדת של כל אתגר.</span><textarea name="words" rows="10" placeholder="שרה, הדודה רחל, הכינרת...">${esc(s.words)}</textarea></label>` : f0(type, s);
+/* הדפסה: דף הוראות + קלפי מילים (המילים שלכם, ואם אין, מבחר מהמאגר). קלף טאבו מראה גם את המילים האסורות */
+function battlePrint(words, v, title){
+  const rules = `<div class="sheet" style="${v}">${title}<div class="bt-print-rules">${Object.values(TYPES).map((t, i) => `<div><b>${i+1}. ${t.n}</b><p>${t.d}</p></div>`).join('')}<p class="bt-print-how">גוזרים את הקלפים, מערבבים ומניחים בערימה. בכל תור שולפים קלף ובוחרים אתגר. ניחוש נכון שווה נקודה.</p></div></div>`;
+  const cards = U.chunk(words, 12).map(pg => `<div class="sheet" style="${v}">${title}<div class="g-cards bt-print-cards" style="grid-template-columns:repeat(3,1fr)">${pg.map(x => `<div class="g-card"><span class="bt-w">${esc(x.w)}</span>${(x.taboo || []).length ? `<span class="bt-tb">בלי: ${x.taboo.slice(0, 4).map(esc).join(' · ')}</span>` : ''}<small>מדליק</small></div>`).join('')}</div></div>`).join('');
+  return rules + cards;
+}
 const r0 = G.render; G.render = (type, s, cache, v, title) => {
   if(type !== 'battle') return r0(type, s, cache, v, title);
   const m = parseWords(s.words);
   return `<div class="bt-preview no-print"><p class="gp-kick">קרב המילים</p><h3>6 אתגרים במשחק אחד</h3><div class="bt-types static">${Object.values(TYPES).map((t, i) => `<div><i>${i+1}</i><b>${t.n}</b><small>${t.d}</small></div>`).join('')}</div>
     <p>${m.length ? `<b>${m.length}</b> מילים שלכם, ועוד ${BANK.length} במאגר המוכן` : `מאגר מוכן של ${BANK.length} מילים לחנוכה, בשלוש רמות קושי`}.</p>
     <button type="button" class="gp-go bt-start" data-play="1">מתחילים בקרב! ←</button></div>`
-    + (m.length ? U.chunk(m, 12).map(pg => `<div class="sheet" style="${v}">${title}<div class="g-cards" style="grid-template-columns:repeat(3,1fr)">${pg.map(x => `<div class="g-card">${esc(x.w)}<small>מדליק</small></div>`).join('')}</div></div>`).join('') : '');
+    + battlePrint(m.length ? m : BANK.filter((_, i) => i % Math.max(1, Math.floor(BANK.length / 48)) === 0).slice(0, 48), v, title);
 };
 const s0 = window.GamesPlay.start; window.GamesPlay.start = (type, s, cache) => type === 'battle' ? play(s.words) : s0(type, s, cache);
 

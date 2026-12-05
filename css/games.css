@@ -467,3 +467,12 @@ body[data-world=create] .sec-h{color:#10264d!important}
 .tf-signs div{display:grid;place-items:center;align-content:center;border-radius:24px;color:#fff;font-size:240px;line-height:1}
 .tf-signs div span{font-size:100px;font-weight:800}.tf-signs .yes{background:#1f9d57}.tf-signs .no{background:#d64545}
 .gp-tf .tf-q{color:#fff!important;text-shadow:0 2px 12px rgba(0,0,0,.35)}.gp-tf .tf-hint,.gp-tf .tf-play>p{color:#e8eefc}
+
+/* קרב המילים: הדפסה */
+.bt-print-rules{display:grid;gap:5mm;margin-top:6mm;font-size:13pt;line-height:1.45}
+.bt-print-rules b{font-size:15pt}
+.bt-print-rules p{margin:1mm 0 0}
+.bt-print-how{margin-top:4mm!important;padding:4mm;border:1.5px dashed currentColor;border-radius:4mm}
+.bt-print-cards .g-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2mm;text-align:center}
+.bt-print-cards .bt-w{font-weight:800;font-size:clamp(14pt,2.6vw,20pt);line-height:1.15;overflow-wrap:anywhere}
+.bt-print-cards .bt-tb{font-size:9pt;opacity:.8;line-height:1.3}

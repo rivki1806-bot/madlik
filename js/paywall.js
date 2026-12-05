@@ -37,7 +37,7 @@
     ov.innerHTML = '<div class="mg-card">' + (timeUp ? '' : '<button type="button" class="mg-x" aria-label="סגירה">×</button>') + '<div class="mg-ico" aria-hidden="true">' + T[0] + '</div><h2 id="mgT">' + T[1] + '</h2><p>' + P + '</p><div class="mg-price">' + PRICE + ' ₪ · תשלום חד פעמי</div>'
       + '<button type="button" class="mg-btn" data-a="pay">להמשך ב־' + PRICE + ' ₪</button>'
       + '<button type="button" class="mg-btn alt" data-a="' + (timeUp ? 'leave' : 'close') + '">' + (timeUp ? 'יציאה ליהנות משאר האתר' : 'חזרה לאתר') + '</button>'
-      + '<p class="mg-small"><a href="#/pay?restore=1" data-a="restore">כבר שילמתי? לפתיחת הגישה</a></p></div>';
+      + '<p class="mg-small">הגישה נפתחת רק במכשיר שממנו משלמים</p></div>';
     document.body.appendChild(ov); document.body.classList.add('bn-lock');
     ov.addEventListener('click', function(e){ var b = e.target.closest('[data-a],.mg-x'); if(!b) return; var a = b.getAttribute('data-a') || 'close';
       if(a === 'pay' || a === 'restore'){ e.preventDefault(); toPay(a === 'restore'); } else if(a === 'leave') leave(); else closeOverlay(); });

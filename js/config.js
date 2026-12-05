@@ -11,7 +11,7 @@ window.MADLIK_PAY = false;
 window.MADLIK_PAY_LINKS = {
   Basic: 'https://pay.sumit.co.il/xjje4g/17eusia/17eusib/payment/',
   Premium: 'https://pay.sumit.co.il/xjje4g/17eusm8/17eusm9/payment/',
-  Access: '' // גישה מלאה למשחקים ולהדפסות (10 ₪). ריק = התשלום עוד לא פתוח
+  Access: 'https://pay.sumit.co.il/xjje4g/18sc9oa/18sc9ob/payment/' // גישה מלאה למשחקים ולהדפסות (10 ₪). ריק = התשלום עוד לא פתוח
 };
 
 // קוד החזרה מדף התשלום של הגישה המלאה. בדף התשלום בסאמיט, כתובת החזרה אחרי תשלום:

@@ -22,7 +22,7 @@ const API2 = () => String(window.MADLIK_API2 || '').trim();
 const apiPost2 = body => fetch(API2(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 const apiPost = body => fetch(API(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 // טפסים ותוכן: נשמרים בשרת של גוגל כשהוא מחובר, ואחרת רק בדפדפן הזה
-const APP_V = 239; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
+const APP_V = 240; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
 (function versionCheck(){
   const check = () => { try{ fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
     if(!j || !(+j.v > APP_V)) return;
@@ -559,6 +559,8 @@ function gameVars(s){ const p = gPalettes[s.palette||0], fnt = (D.fonts.find(x=>
 const pzMen = '<svg class="pz-men" viewBox="0 0 54 40" aria-hidden="true"><path d="M4 14 q0 20 23 20 q23 0 23 -20" fill="none" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/><path d="M27 34 v5 M17 39 h20" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/>' + [4,11,18,27,36,43,50].map(x=>'<rect x="'+(x-1.4)+'" y="'+(x===27?4:11)+'" width="2.8" height="'+(x===27?22:15)+'" rx="1" fill="#fff"/><ellipse cx="'+x+'" cy="'+(x===27?2.5:9.5)+'" rx="2.2" ry="3.2" fill="#ffb703"/>').join('') + '</svg>';
 const pzHead = t => `<span class="pz-c a">✦</span><span class="pz-c b">✦</span><span class="pz-c c">✦</span><span class="pz-c d">✦</span><div class="pz-head">${pzMen}<h2>${esc(t)}</h2>${pzMen}</div>`;
 const isEmo = c => /^[\p{Extended_Pictographic}‍️\s]+$/u.test(c);
+/* בינגו: גודל הטקסט לפי האורך, כדי שמשפט ארוך ייכנס כולו בתוך המשבצת */
+const bingoK = c => { const L = [...String(c)].length; return Math.max(.05, Math.min(.2, .68 * Math.sqrt(1.5 / Math.max(L, 1)))).toFixed(3); };
 function renderGame(type, s, cache){
   const v = gameVars(s), title = pzHead(s.title), foot = '<small>מדליק</small>';
   const sheets = (items, per, cols, cellFn) => chunk(items, per).map(pg=>`<div class="sheet" style="${v}">${title}<div class="g-cards" style="grid-template-columns:repeat(${cols},1fr)">${pg.map(cellFn).join('')}</div></div>`).join('') || '<div class="empty">הכנס מילים כדי לראות תצוגה</div>';
@@ -576,7 +578,7 @@ function renderGame(type, s, cache){
     const n = +s.size||5, need = n*n - (n===5?1:0), count = Math.min(200, Math.max(1, +s.count||1));
     if(words.length < need) return `<div class="empty">לבינגו ${n}×${n} צריך לפחות ${need} מילים. יש כרגע ${words.length}.</div>`;
     if(!cache.boards || cache.key !== words.join()+n+count){ cache.key = words.join()+n+count; cache.boards = Array.from({length:count}, ()=>shuffle(words).slice(0,need)); }
-    return cache.boards.map((b,bi)=>{ const cells = b.slice(); if(n===5) cells.splice(12,0,'🔥'); return `<div class="sheet" style="${v};--n:${n}">${title}<div class="bingo">${cells.map((c,i)=>`<div class="${n===5&&i===12?'free':isEmo(c)?'emo':''}">${esc(c)}</div>`).join('')}</div><p class="pz-note">מסמנים כל תמונה שמזהים · שורה מלאה = בינגו! <span class="pz-badge">לוח ${bi+1}</span></p></div>`; }).join('');
+    return cache.boards.map((b,bi)=>{ const cells = b.slice(); if(n===5) cells.splice(12,0,'🔥'); return `<div class="sheet" style="${v};--n:${n}">${title}<div class="bingo">${cells.map((c,i)=>`<div class="${n===5&&i===12?'free':isEmo(c)?'emo':''}" style="--k:${bingoK(c)}">${esc(c)}</div>`).join('')}</div><p class="pz-note">מסמנים כל תמונה שמזהים · שורה מלאה = בינגו! <span class="pz-badge">לוח ${bi+1}</span></p></div>`; }).join('');
   }
   if(type==='wordsearch'){
     const n = +s.size||12, ws = words.map(w=>w.replace(/\s/g,'')).filter(w=>w.length<=n);
@@ -1567,7 +1569,7 @@ pages.paid.after = (p, q) => {
   if(q.full){
     if(String(q.full) !== String(window.MADLIK_ACCESS_CODE || '-')) return show('❓', 'לא מצאנו פרטי תשלום', 'אם שילמת ועדיין לא נפתחה הגישה, כתבו לנו ונטפל בזה מיד.', '<a class="btn btn-gold" href="mailto:' + ADS_EMAIL + '">כתבו לנו</a>');
     window.madlikSetAccess('pl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 14));
-    return show('🎉', 'תודה! הגישה פתוחה', 'כל המשחקים, ההדפסות וההורדות פתוחים במכשיר הזה בלי הגבלה. החשבונית נשלחת אליכם במייל מסאמיט.', '<a class="btn btn-gold" href="#/games">למשחקים</a> <a class="btn btn-light" href="#/">לעמוד הבית</a>');
+    return show('🎉', 'תודה! הגישה פתוחה', 'כל המשחקים, ההדפסות וההורדות פתוחים במכשיר הזה בלי הגבלה. החשבונית נשלחת אליכם במייל מסאמיט.<br><small>הגישה שמורה בדפדפן הזה. ניקוי נתוני הגלישה ימחק אותה.</small>', '<a class="btn btn-gold" href="#/games">למשחקים</a> <a class="btn btn-light" href="#/">לעמוד הבית</a>');
   }
   if(q.acc){
     if(!pid || !API()) return show('❓', 'לא מצאנו פרטי תשלום', 'אם שילמת ועדיין לא נפתחה הגישה, כתבו לנו ונטפל בזה מיד.', '<a class="btn btn-gold" href="mailto:' + ADS_EMAIL + '">כתבו לנו</a>');
@@ -1589,7 +1591,7 @@ pages.pay = (p, q) => {
   if(has) return '<div class="wrap pay-wrap"><div class="pay-card"><div class="pay-ico" aria-hidden="true">✅</div><h1>הגישה שלך פתוחה</h1><p>כל המשחקים, ההדפסות וההורדות פתוחים בלי הגבלה. תהנו!</p><a class="btn btn-gold" href="#/games">למשחקים</a> <a class="btn btn-light" href="#/">לעמוד הבית</a></div></div>';
   return pageHead('גישה מלאה למדליק', 'תשלום אחד, וכל המשחקים וההדפסות פתוחים.', 'גישה מלאה') + `<div class="wrap acc-wrap">
     <section class="acc-card" aria-labelledby="accT">
-      <div class="acc-price"><b>${ACCESS_PRICE} ₪</b><span>תשלום חד פעמי · בלי חידוש אוטומטי</span></div>
+      <div class="acc-price"><b>${ACCESS_PRICE} ₪</b><span>תשלום חד פעמי · בלי חידוש אוטומטי</span><small class="acc-dev">הגישה נפתחת רק במכשיר שממנו משלמים</small></div>
       <h2 id="accT">מה מקבלים?</h2>
       <ul class="acc-list">
         <li>כל המשחקים על המסך, בלי הגבלת זמן</li>
@@ -1602,7 +1604,7 @@ pages.pay = (p, q) => {
         ${window.MADLIK_PAY ? '<label class="acc-f"><span>שם (לא חובה)</span><input name="name" autocomplete="name" maxlength="80"></label><label class="acc-f"><span>מייל (לשם שליחת החשבונית והקישור)</span><input name="email" type="email" autocomplete="email" dir="ltr" required placeholder="name@example.com"></label>' : ''}
         <p class="acc-err" id="accErr" role="alert" hidden></p>
         <button type="submit" class="btn btn-gold acc-go" id="accGo">לתשלום מאובטח ב־${ACCESS_PRICE} ₪ ←</button>
-        <p class="acc-note">התשלום מתבצע בדף הסליקה המאובטח של סאמיט. פרטי האשראי לא עוברים דרך האתר שלנו.</p>
+        <p class="acc-note">התשלום מתבצע בדף הסליקה המאובטח של סאמיט. פרטי האשראי לא עוברים דרך האתר שלנו.<br>הגישה נפתחת רק במכשיר שממנו משלמים, לכן כדאי לשלם מהמחשב או מהטלפון שבו תשחקו ותדפיסו.</p>
       </form>
     </section>
     <section class="acc-card acc-restore" id="accRestore" aria-labelledby="accRT"${window.MADLIK_PAY ? '' : ' hidden'}>
@@ -2359,7 +2361,7 @@ const PROMOS = [
      '<p class="promo-txt">משלמים פעם אחת 10 ש״ח, ואפשר <b>לשחק על המסך, להדפיס ולהוריד</b> את כל המשחקים ללא הגבלה.</p>' +
      '<p class="promo-txt"><b>שימו לב:</b> אנחנו רוצים שתבדקו אם המשחק על המסך מתאים לכם, ולכן אפשרנו לכם לבדוק כל משחק 3 דקות בחינם לגמרי!</p>' +
      '<a class="promo-go" href="#/pay"><span>לתשלום ולכניסה מלאה</span><i aria-hidden="true">←</i></a>' +
-     '<p class="promo-small">אפשר גם להמשיך לגלוש באתר בלי לשלם</p></div>'},
+     '<p class="promo-small">אפשר גם להמשיך לגלוש באתר בלי לשלם · הגישה נפתחת רק במכשיר שממנו משלמים</p></div>'},
   {id:'nuget', sup:'bmwi4bopc', from:'2026-11-20T00:00:00+02:00', until:'2026-12-05T00:00:00+02:00', // נוגט חוזר ומתחלף עם ספוקן ארט, עד סוף כ״ד בכסלו
    html:'<div class="promo-hero"><img src="img/promo/nuget-hanukkah.webp" alt="משפחה סביב שולחן חנוכה עם סופגניות ומנות של נוגט" width="920" height="614" onerror="this.parentNode.style.display=\'none\'"><span class="ph-badge" aria-hidden="true">10%<small>הנחה</small></span></div>' +
      '<p class="promo-kick">מבצע חנוכה</p><h2 id="prT">למגיעים דרך אתר מדליק</h2>' +
