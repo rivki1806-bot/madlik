@@ -22,7 +22,7 @@ const API2 = () => String(window.MADLIK_API2 || '').trim();
 const apiPost2 = body => fetch(API2(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 const apiPost = body => fetch(API(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 // טפסים ותוכן: נשמרים בשרת של גוגל כשהוא מחובר, ואחרת רק בדפדפן הזה
-const APP_V = 240; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
+const APP_V = 241; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
 (function versionCheck(){
   const check = () => { try{ fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
     if(!j || !(+j.v > APP_V)) return;
@@ -182,7 +182,7 @@ const content = k => {
   if(k === 'suppliers'){ const live = x => x.active !== false && !(x.until && Date.now() > new Date(x.until + 'T23:59:59+02:00').getTime()); const real = add.filter(live), snap = (window.MADLIK_BIZ || []).filter(live);
     if(API() && !remote) return snap.length ? snap : base; // השרת עוד לא ענה: מציגים את העסקים האמיתיים משמירה אחרונה, ולא דוגמאות
     if(API() && !remoteFresh && snap.length){ const ids = new Set(snap.map(x => String(x.id))); return snap.concat(real.filter(x => !ids.has(String(x.id)))); } // שמירה ישנה + רשימה מעודכנת מהאתר, כדי שלא יחסרו עסקים
-    const keep = snap.filter(x => ['bmwi5ljp0','bzufi1'].includes(x.id) && !real.some(r => r.id === x.id)); // ספוקן ארט נשמר בקובץ בלבד, ונשאר גם כשהשרת ענה
+    const keep = snap.filter(x => ['bmwi5ljp0','bzufi1','bcroom'].includes(x.id) && !real.some(r => r.id === x.id)); // ספוקן ארט נשמר בקובץ בלבד, ונשאר גם כשהשרת ענה
     return real.length || keep.length ? real.concat(keep) : (API() && remote ? [] : base); } // כשיש עסק אמיתי אחד לפחות, כרטיסי הדוגמה מוסתרים
   return base.concat(add);
 };
@@ -1566,6 +1566,11 @@ pages.paid.after = (p, q) => {
   const card = document.getElementById('payCard'); if(!card) return;
   const ad = q.ad, pid = q['OG-PaymentID'] || q.OG_PaymentID;
   const show = (ico, title, text, extra) => { card.innerHTML = '<div class="pay-ico" aria-hidden="true">' + ico + '</div><h1>' + title + '</h1><p>' + text + '</p>' + (extra || '<a class="btn btn-gold" href="#/">לעמוד הבית</a>'); };
+  if(q.cr){
+    if(String(q.cr) !== String(window.CONTROL_ROOM_CODE || '-')) return show('❓', 'לא מצאנו פרטי תשלום', 'אם שילמת ועדיין לא קיבלת את המשחק, כתבו לנו ונשלח אותו מיד.', '<a class="btn btn-gold" href="mailto:' + ADS_EMAIL + '">כתבו לנו</a>');
+    try{ localStorage.setItem('madlik_cr', '1'); }catch(e){}
+    return show('🎉', 'תודה! המשחק שלכם', 'חדר הבקרה של הרגשות מוכן. אפשר לשחק עכשיו באתר, או להוריד את הקובץ למחשב. החשבונית נשלחת אליכם במייל מסאמיט.', crGetBtns() + '<p class="cr-tip">המשחק נשמר גם בדף <a href="#/control-room">חדר הבקרה</a> במכשיר הזה.</p>');
+  }
   if(q.full){
     if(String(q.full) !== String(window.MADLIK_ACCESS_CODE || '-')) return show('❓', 'לא מצאנו פרטי תשלום', 'אם שילמת ועדיין לא נפתחה הגישה, כתבו לנו ונטפל בזה מיד.', '<a class="btn btn-gold" href="mailto:' + ADS_EMAIL + '">כתבו לנו</a>');
     window.madlikSetAccess('pl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 14));
@@ -1582,6 +1587,55 @@ pages.paid.after = (p, q) => {
     if(!r.ok) throw new Error(r.error || 'שגיאה');
     show('🎉', 'התשלום התקבל, והעסק מפורסם!', (r.biz ? esc(r.biz) + ' מופיע עכשיו באתר מדליק. ' : '') + 'שלחנו אישור למייל, והחשבונית תגיע ממערכת סאמיט. נשמח להוסיף לכרטיס תמונה וקישור: פשוט השיבו למייל האישור.', '<a class="btn btn-gold" href="#/suppliers">לראות את הכרטיס שלי</a>');
   }).catch(err => show('⚠️', 'עוד לא הצלחנו לאמת את התשלום', 'אם חויבת, אל תדאגי: נבדוק ונפרסם אותך ידנית. כתבו לנו ונטפל בזה מיד. (' + esc((err && err.message) || '') + ')', '<a class="btn btn-gold" href="mailto:' + ADS_EMAIL + '">כתבו לנו</a>'));
+};
+
+/* ===== "חדר הבקרה של הרגשות": מודעה, רכישה וקבלת המשחק ===== */
+const CR_PRICE = 20, CR_DIR = 'cr-46d3caa381/', CR_FILE = 'חדר-הבקרה-של-הרגשות.html';
+const crOwned = () => { try{ return localStorage.getItem('madlik_cr') === '1'; }catch(e){ return false; } };
+const crGetBtns = () => `<div class="cr-get"><a class="btn btn-gold" href="${CR_DIR}" target="_blank" rel="noopener">לשחק עכשיו ←</a> <a class="btn btn-light" href="${CR_DIR}index.html" download="${CR_FILE}">הורדת קובץ המשחק</a></div><p class="cr-tip">הקובץ שהורדתם נפתח בלחיצה כפולה, גם בלי אינטרנט. אפשר לשמור אותו במחשב ולשחק בו שוב ושוב.</p>`;
+pages.controlRoom = () => pageHead('חדר הבקרה של הרגשות', 'עד כמה אתם מחשיבים את דעת החברה? משחק חדש שבו כל בחירה מזיזה את המדדים שבפנים.', 'משחק חדש') + `<div class="wrap cr-wrap">
+  <section class="cr-hero" aria-labelledby="crT">
+    <img class="cr-art" src="img/biz/bcroom.svg" alt="חדר הבקרה של הרגשות: ארבעה מדדים, רוגע, שמחה, ביטחון ואנרגיה. 20 ש״ח בלבד לכבוד חנוכה" width="1000" height="625">
+    <div class="cr-buy">
+      <p class="cr-kick">לכבוד חנוכה</p>
+      <h2 id="crT">משחק מיוחד ואטרקטיבי ב־${CR_PRICE} ש״ח בלבד</h2>
+      <p class="cr-q">עד כמה אתם מחשיבים את דעת החברה?<br><span>בואו לגלות מה קורה בפנים כשמישהו צוחק, משווה, מתעלם או מחמיא.</span></p>
+      ${crOwned() ? '<p class="cr-owned">✓ המשחק כבר שלכם</p>' + crGetBtns() : `<button type="button" class="btn btn-gold cr-go" id="crGo">לרכישה ב־${CR_PRICE} ₪ ←</button><p class="cr-note">תשלום חד פעמי בדף הסליקה המאובטח של סאמיט. מיד אחרי התשלום מקבלים את המשחק: לשחק באתר או להוריד קובץ.</p>`}
+    </div>
+  </section>
+  <section class="cr-sec" aria-labelledby="crInT">
+    <h2 id="crInT">מה המשחק כולל?</h2>
+    <ul class="cr-grid">
+      <li><b>20</b><span>מצבים מהחיים: טעות מול כולם, ביקורת, מחמאה מפתיעה, מישהו שלא עונה, הצלחה של חברה. בכל מצב בוחרים תגובה מתוך 4</span></li>
+      <li><b>4</b><span>מדדים שזזים אחרי כל בחירה: רוגע, שמחה, ביטחון ואנרגיה</span></li>
+      <li><b>3</b><span>אירועי הפתעה באמצע המשמרת: תקלה במערכת, רגשות מתנגשים ובחירה בשלוש שניות</span></li>
+      <li><b>✓</b><span>כיול אישי: כל משתתף מסמן בהתחלה איך הוא מרגיש עכשיו, וזו נקודת הפתיחה שלו</span></li>
+      <li><b>★</b><span>משוב קצר וחם אחרי כל בחירה, ניקוד ובונוס על מחשבה</span></li>
+      <li><b>🏅</b><span>מסך סיום עם גרף, פרופיל אישי ותעודת מפעיל/ה לשיתוף</span></li>
+    </ul>
+  </section>
+  <section class="cr-sec" aria-labelledby="crHowT">
+    <h2 id="crHowT">איך משחקים?</h2>
+    <ol class="cr-steps">
+      <li>מסמנים על כל ציר איך מרגישים עכשיו</li>
+      <li>קוראים מצב, ובוחרים מה הייתם עושים</li>
+      <li>רואים איך הבחירה הזיזה את המדדים, ומקבלים משוב</li>
+      <li>בסוף: גרף, פרופיל ותעודה</li>
+    </ol>
+  </section>
+  <section class="cr-sec" aria-labelledby="crForT">
+    <h2 id="crForT">למי זה מתאים?</h2>
+    <ul class="cr-tags"><li>משחק יחיד</li><li>קבוצה או כיתה, עם מצב הצבעה</li><li>ערב חנוכה במשפחה</li><li>מדריכות ומורות</li><li>מחשב, טאבלט וטלפון</li><li>עובד גם בלי אינטרנט</li></ul>
+    <p class="cr-dur">משמרת שלמה לוקחת בערך 20–30 דקות. אפשר לעצור ולהמשיך מאותה נקודה.</p>
+  </section>
+  ${crOwned() ? '' : `<div class="cr-bottom"><button type="button" class="btn btn-gold cr-go" data-cr-go>לרכישת המשחק ב־${CR_PRICE} ₪ ←</button></div>`}
+</div>`;
+pages.controlRoom.after = () => {
+  const go = btn => { const link = payLinks().ControlRoom;
+    if(link){ btn.disabled = true; btn.textContent = 'מעבירים לדף התשלום...'; location.href = link; return; }
+    location.href = 'mailto:' + ADS_EMAIL + '?subject=' + encodeURIComponent('הזמנת המשחק חדר הבקרה של הרגשות') + '&body=' + encodeURIComponent('שלום, אני רוצה לרכוש את המשחק "חדר הבקרה של הרגשות" ב־' + CR_PRICE + ' ש״ח.\nשם:\nטלפון:');
+  };
+  document.querySelectorAll('#crGo,[data-cr-go]').forEach(b => { b.onclick = () => go(b); });
 };
 
 /* ===== גישה מלאה בתשלום חד פעמי: דף סליקה ===== */
@@ -2060,7 +2114,7 @@ function initBiz(call, live, fail){
     }
   };
   /* סנכרון מלא: עסקים ששמורים רק בקובץ האתר (ספוקן ארט, צופי) נכנסים לטבלה של גוגל, כך שדף הניהול והאתר תמיד רואים אותם */
-  if(live){ refreshRemote().then(() => { const have = new Set(addedContent('suppliers').map(x => String(x.id))); const miss = (window.MADLIK_BIZ || []).filter(x => ['bmwi5ljp0', 'bzufi1'].includes(x.id) && !have.has(String(x.id))); if(!miss.length) return; return miss.reduce((p, it) => p.then(() => call({action:'addContent', kind:'suppliers', item:it})), Promise.resolve()).then(refreshRemote).then(() => { toast('סונכרנו עסקים חסרים לטבלה ✔'); draw(); }); }).catch(() => {}); }
+  if(live){ refreshRemote().then(() => { const have = new Set(addedContent('suppliers').map(x => String(x.id))); const miss = (window.MADLIK_BIZ || []).filter(x => ['bmwi5ljp0', 'bzufi1', 'bcroom'].includes(x.id) && !have.has(String(x.id))); if(!miss.length) return; return miss.reduce((p, it) => p.then(() => call({action:'addContent', kind:'suppliers', item:it})), Promise.resolve()).then(refreshRemote).then(() => { toast('סונכרנו עסקים חסרים לטבלה ✔'); draw(); }); }).catch(() => {}); }
   if(live){ Promise.all([call({action:'stats'}), call({action:'records', kind:'leads'}).catch(() => ({records:[]})), API2() ? call2({action:'webstats'}).catch(() => null) : Promise.resolve(null)]).then(([s, l, w]) => { S = Object.assign(S, s.stats); if(w && w.stats){ S.tel = Object.assign({}, S.tel, w.stats.tel); S.web = w.stats.web; } L = l.records; draw(); }).catch(() => {}); }
   else { S = localStats(); L = store.get('leads', []); draw(); }
 }
@@ -2217,7 +2271,7 @@ const routes = [
   [/^\/?$/, 'home'], [/^\/games$/, 'games'], [/^\/game\/(.+)$/, 'game'],
   [/^\/create$/, 'create'], [/^\/create\/(.+)$/, 'creator'], [/^\/studio$/, 'studio'], [/^\/studio\/edit$/, 'edit'], [/^\/studio\/(.+)$/, 'design'],
   [/^\/recipes$/, 'recipes'], [/^\/recipe\/(.+)$/, 'recipe'], [/^\/suppliers$/, 'suppliers'],
-  [/^\/supplier\/(.+)$/, 'supplier'], [/^\/advertise$/, 'advertise'], [/^\/submit$/, 'submit'], [/^\/me$/, 'me'], [/^\/admin$/, 'admin'], [/^\/family-bingo$/, 'famBingo'], [/^\/paid$/, 'paid'], [/^\/pay$/, 'pay'], [/^\/access$/, 'access'], [/^\/maalot$/, 'maalot'], [/^\/cards$/, 'cards']
+  [/^\/supplier\/(.+)$/, 'supplier'], [/^\/advertise$/, 'advertise'], [/^\/submit$/, 'submit'], [/^\/me$/, 'me'], [/^\/admin$/, 'admin'], [/^\/family-bingo$/, 'famBingo'], [/^\/paid$/, 'paid'], [/^\/pay$/, 'pay'], [/^\/control-room$/, 'controlRoom'], [/^\/access$/, 'access'], [/^\/maalot$/, 'maalot'], [/^\/cards$/, 'cards']
 ];
 function render(){
   clearInterval(window.__adTimer);
@@ -2355,6 +2409,13 @@ loadRemote();
    כל חלון פעיל רק בין from ל־until (שעון ישראל). כשיש יותר מחלון פעיל אחד, בכל כניסה קופץ חלון אחר, לסירוגין, כדי ששני העסקים יקבלו חשיפה שווה.
    מי שסגרה חלון לא תראה חלון מבצע נוסף באותה גלישה */
 const PROMOS = [
+  {id:'control', from:'2026-12-01T00:00:00+02:00', until:'2026-12-13T00:00:00+02:00', // המשחק חדר הבקרה של הרגשות, בימי החנוכה
+   html:'<div class="promo-hero promo-cr-hero"><img src="img/biz/bcroom.svg" alt="חדר הבקרה של הרגשות: ארבעה מדדים, רוגע, שמחה, ביטחון ואנרגיה" width="1000" height="625"></div>' +
+     '<p class="promo-kick">לכבוד חנוכה, משחק מיוחד ואטרקטיבי ב־20 ש״ח בלבד</p><h2 id="prT">עד כמה אתם מחשיבים את דעת החברה?</h2>' +
+     '<p class="promo-txt"><b>חדר הבקרה של הרגשות</b>: משחק שבו כל בחירה מזיזה את המדדים שבפנים.</p>' +
+     '<ul class="promo-cr-list"><li><b>20</b> מצבים מהחיים</li><li><b>4</b> מדדים: רוגע, שמחה, ביטחון, אנרגיה</li><li><b>3</b> אירועי הפתעה</li><li>יחיד, קבוצה או כיתה</li><li>תעודת מפעיל/ה בסוף</li><li>עובד גם בלי אינטרנט</li></ul>' +
+     '<a class="promo-go" href="#/control-room"><span>לפרטים ולרכישה ב־20 ₪</span><i aria-hidden="true">←</i></a>' +
+     '<p class="promo-small">תשלום חד פעמי · מקבלים את המשחק מיד אחרי התשלום</p>'},
   {id:'pay', from:'2026-11-01T00:00:00+02:00', until:'2026-12-20T00:00:00+02:00', // חלון הכניסה: עלות כניסה בחנוכה
    html:'<div class="promo-body-pay"><p class="promo-kick">חנוכה שמח!</p><h2 id="prT">כניסה לכל המשחקים: 10 ₪ בלבד</h2>' +
      '<p class="promo-txt">בימי החנוכה עלות הכניסה לכל המשחקים היא <b>10 ש״ח בלבד</b>.</p>' +
@@ -2380,17 +2441,17 @@ const PROMOS = [
   const KEY = 'madlik_promo_closed';
   if(ADMIN_PAGE) return;
   try{ if(sessionStorage.getItem(KEY)) return; }catch(e){} // מי שסגרה חלון לא תראה עוד אחד באותה גלישה
-  const now = Date.now(), live = PROMOS.filter(p => (p.id === 'nuget' || p.id === 'pay') && now >= new Date(p.from).getTime() && now < new Date(p.until).getTime());
+  const now = Date.now(), live = PROMOS.filter(p => (p.id === 'nuget' || p.id === 'control') && now >= new Date(p.from).getTime() && now < new Date(p.until).getTime());
   if(!live.length) return;
   let turn = 0; try{ turn = +localStorage.getItem('madlik_promo_turn') || 0; localStorage.setItem('madlik_promo_turn', String(turn + 1)); }catch(e){}
-  live.sort((x, y) => (x.id === 'pay' ? -1 : 0) - (y.id === 'pay' ? -1 : 0)); // קודם חלון התשלום, ואחריו נוגט
+  const rank = p => p.id === 'control' ? 0 : p.id === 'pay' ? 1 : 2; live.sort((x, y) => rank(x) - rank(y)); // קודם המשחק חדר הבקרה, אחריו חלון התשלום, ואחריו נוגט
   let P = live[0], idx = 0;
   let tries = 0;
   // קופץ 3 שניות אחרי הכניסה לאתר, בכל דף שהגולשת נמצאת בו, גם מעל משחק, סיור או חלון אחר
   const show = () => {
     if(document.querySelector('.promo-ov')) return;
     P = live[idx];
-    if(/^#\/(pay|paid|access)/.test(location.hash)){ if(tries++ < 200) setTimeout(show, 3000); return; } // לא מקפיצים חלונות על דף התשלום
+    if(/^#\/(pay|paid|access|control-room)/.test(location.hash)){ if(tries++ < 200) setTimeout(show, 3000); return; } // לא מקפיצים חלונות על דף התשלום
     if(/^#\/admin/.test(location.hash)){ if(tries++ < 200) setTimeout(show, 3000); return; }
     const ov = document.createElement('div'); ov.className = 'promo-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'prT');
     ov.innerHTML = '<div class="promo-card promo-nuget promo-' + P.id + '"><button type="button" class="promo-x" aria-label="סגירה">×</button>' + P.html + '</div>';
@@ -2406,6 +2467,31 @@ const PROMOS = [
     ov.querySelector('.promo-go').focus({preventScroll:true});
   };
   setTimeout(show, 3000);
+})();
+/* חלון התשלום: רק כשנכנסים למדורי המשחקים והפעילויות להדפסה, פעם אחת בגלישה, ולא למי שכבר שילם */
+(function payPopup(){
+  if(ADMIN_PAGE) return;
+  const KEY = 'madlik_pay_pop', P = PROMOS.find(p => p.id === 'pay'); if(!P) return;
+  const now = Date.now(); if(now < new Date(P.from).getTime() || now >= new Date(P.until).getTime()) return;
+  const inSection = () => /^#\/(games|game\/|create|family-bingo)/.test(location.hash);
+  let timer = 0;
+  const show = () => {
+    timer = 0;
+    try{ if(sessionStorage.getItem(KEY)) return; }catch(e){}
+    if(!inSection() || (window.madlikHasAccess && window.madlikHasAccess())) return;
+    if(document.querySelector('.promo-ov')){ timer = setTimeout(show, 2000); return; } // מחכים שחלון אחר ייסגר
+    try{ sessionStorage.setItem(KEY, '1'); }catch(e){}
+    const ov = document.createElement('div'); ov.className = 'promo-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'prT');
+    ov.innerHTML = '<div class="promo-card promo-nuget promo-pay"><button type="button" class="promo-x" aria-label="סגירה">×</button>' + P.html + '</div>';
+    document.body.appendChild(ov); document.body.classList.add('bn-lock');
+    const close = () => { document.removeEventListener('keydown', key); document.body.classList.remove('bn-lock'); ov.classList.add('out'); setTimeout(() => ov.remove(), 260); };
+    const key = e => { if(e.key === 'Escape') close(); };
+    document.addEventListener('keydown', key);
+    ov.addEventListener('click', e => { if(e.target === ov || e.target.closest('.promo-x')) return close(); if(e.target.closest('.promo-go')) setTimeout(close, 150); });
+    ov.querySelector('.promo-go').focus({preventScroll:true});
+  };
+  const check = () => { if(inSection() && !timer) timer = setTimeout(show, 1200); };
+  window.addEventListener('hashchange', check); check();
 })();
 (function feedbackBubble(){
   if(ADMIN_PAGE) return;
