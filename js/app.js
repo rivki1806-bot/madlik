@@ -1605,9 +1605,8 @@ pages.pay = (p, q) => {
         <p class="acc-note">התשלום מתבצע בדף הסליקה המאובטח של סאמיט. פרטי האשראי לא עוברים דרך האתר שלנו.</p>
       </form>
     </section>
-    <section class="acc-card acc-restore" id="accRestore" aria-labelledby="accRT">
+    <section class="acc-card acc-restore" id="accRestore" aria-labelledby="accRT"${window.MADLIK_PAY ? '' : ' hidden'}>
       <h2 id="accRT">כבר שילמתי</h2>
-      ${window.MADLIK_PAY ? '' : '<p>עברתם למכשיר אחר, או שהגישה נמחקה? כתבו לנו עם השם והמייל ששילמתם איתם, ונשלח לכם קישור שפותח את הגישה.</p><a class="btn btn-light" href="mailto:' + ADS_EMAIL + '?subject=' + encodeURIComponent('פתיחת גישה מלאה במדליק') + '">כתבו לנו</a>'}
       <form id="accRForm" novalidate${window.MADLIK_PAY ? '' : ' hidden'}>
       <p>הכניסו את המייל ששילמתם איתו, ונשלח אליו קישור שפותח את הגישה במכשיר הזה.</p>
         <label class="acc-f"><span>מייל</span><input name="email" type="email" autocomplete="email" dir="ltr" required></label>
@@ -1640,7 +1639,6 @@ pages.pay.after = (p, q) => {
 pages.access = () => '<div class="wrap pay-wrap"><div class="pay-card" id="payCard" role="status"><div class="pay-ico" aria-hidden="true">⏳</div><h1>פותחים את הגישה...</h1></div></div>';
 pages.access.after = (p, q) => {
   const card = document.getElementById('payCard'), t = String(q.t || '');
-  if(q.code && String(q.code) === String(window.MADLIK_ACCESS_CODE || '-')){ window.madlikSetAccess('pl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 14)); card.innerHTML = '<div class="pay-ico" aria-hidden="true">✅</div><h1>הגישה נפתחה!</h1><p>כל המשחקים וההדפסות פתוחים במכשיר הזה.</p><a class="btn btn-gold" href="#/games">למשחקים</a>'; return; }
   const show = (ico, title, text) => { card.innerHTML = '<div class="pay-ico" aria-hidden="true">' + ico + '</div><h1>' + title + '</h1><p>' + text + '</p><a class="btn btn-gold" href="#/games">למשחקים</a> <a class="btn btn-light" href="#/">לעמוד הבית</a>'; };
   if(!/^[0-9a-z]{20,60}$/.test(t) || !API()) return show('❓', 'הקישור לא תקין', 'אפשר לבקש קישור חדש בדף התשלום, תחת "כבר שילמתי".');
   apiPost({action:'accessCheck', t}).then(r => { if(!r.ok) throw 0; window.madlikSetAccess(t); show('✅', 'הגישה נפתחה!', 'כל המשחקים וההדפסות פתוחים במכשיר הזה.'); })
