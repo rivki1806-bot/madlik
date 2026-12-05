@@ -22,7 +22,7 @@ const API2 = () => String(window.MADLIK_API2 || '').trim();
 const apiPost2 = body => fetch(API2(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 const apiPost = body => fetch(API(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 // טפסים ותוכן: נשמרים בשרת של גוגל כשהוא מחובר, ואחרת רק בדפדפן הזה
-const APP_V = 242; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
+const APP_V = 244; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
 (function versionCheck(){
   const check = () => { try{ fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
     if(!j || !(+j.v > APP_V)) return;
@@ -1569,7 +1569,7 @@ pages.paid.after = (p, q) => {
   if(q.full){
     if(String(q.full) !== String(window.MADLIK_ACCESS_CODE || '-')) return show('❓', 'לא מצאנו פרטי תשלום', 'אם שילמת ועדיין לא נפתחה הגישה, כתבו לנו ונטפל בזה מיד.', '<a class="btn btn-gold" href="mailto:' + ADS_EMAIL + '">כתבו לנו</a>');
     window.madlikSetAccess('pl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 14));
-    return show('🎉', 'תודה! הגישה פתוחה', 'כל המשחקים, ההדפסות וההורדות פתוחים במכשיר הזה בלי הגבלה. החשבונית נשלחת אליכם במייל מסאמיט.<br><small>הגישה שמורה בדפדפן הזה. ניקוי נתוני הגלישה ימחק אותה.</small>', '<a class="btn btn-gold" href="#/games">למשחקים</a> <a class="btn btn-light" href="#/">לעמוד הבית</a>');
+    return show('🎉', 'תודה! הגישה פתוחה', 'כל המשחקים פתוחים במכשיר הזה בלי הגבלה: משחק על המסך, הדפסה והורדה. החשבונית נשלחת אליכם במייל מסאמיט.<br><small>הגישה שמורה בדפדפן הזה. ניקוי נתוני הגלישה ימחק אותה.</small>', '<a class="btn btn-gold" href="#/games">למשחקים</a> <a class="btn btn-light" href="#/">לעמוד הבית</a>');
   }
   if(q.acc){
     if(!pid || !API()) return show('❓', 'לא מצאנו פרטי תשלום', 'אם שילמת ועדיין לא נפתחה הגישה, כתבו לנו ונטפל בזה מיד.', '<a class="btn btn-gold" href="mailto:' + ADS_EMAIL + '">כתבו לנו</a>');
@@ -1588,18 +1588,17 @@ pages.paid.after = (p, q) => {
 const ACCESS_PRICE = 10;
 pages.pay = (p, q) => {
   const has = window.madlikHasAccess && window.madlikHasAccess();
-  if(has) return '<div class="wrap pay-wrap"><div class="pay-card"><div class="pay-ico" aria-hidden="true">✅</div><h1>הגישה שלך פתוחה</h1><p>כל המשחקים, ההדפסות וההורדות פתוחים בלי הגבלה. תהנו!</p><a class="btn btn-gold" href="#/games">למשחקים</a> <a class="btn btn-light" href="#/">לעמוד הבית</a></div></div>';
-  return pageHead('גישה מלאה למדליק', 'תשלום אחד, וכל המשחקים וההדפסות פתוחים.', 'גישה מלאה') + `<div class="wrap acc-wrap">
+  if(has) return '<div class="wrap pay-wrap"><div class="pay-card"><div class="pay-ico" aria-hidden="true">✅</div><h1>הגישה שלך פתוחה</h1><p>כל המשחקים פתוחים בלי הגבלה: משחק על המסך, הדפסה והורדה. תהנו!</p><a class="btn btn-gold" href="#/games">למשחקים</a> <a class="btn btn-light" href="#/">לעמוד הבית</a></div></div>';
+  return pageHead('גישה מלאה למשחקים', 'תשלום אחד, וכל המשחקים פתוחים: משחק על המסך, הדפסה והורדה.', 'גישה מלאה') + `<div class="wrap acc-wrap">
     <section class="acc-card" aria-labelledby="accT">
       <div class="acc-price"><b>${ACCESS_PRICE} ₪</b><span>תשלום חד פעמי · בלי חידוש אוטומטי</span><small class="acc-dev">הגישה נפתחת רק במכשיר שממנו משלמים</small></div>
       <h2 id="accT">מה מקבלים?</h2>
       <ul class="acc-list">
         <li>כל המשחקים על המסך, בלי הגבלת זמן</li>
-        <li>הדפסה והורדה של כל החומרים: פעילויות, קלפים, מתכונים, הוראות, חוברות ודפי צביעה</li>
-        <li>סטודיו מיתוג: הדפסה והורדה של כל העיצובים</li>
+        <li>הדפסה והורדה של כל המשחקים והפעילויות: הוראות משחק, קלפים, חוברות ודפי צביעה</li>
         <li>חשבונית במייל</li>
       </ul>
-      <p class="acc-free">בלי לשלם אפשר להמשיך לגלוש, לקרוא מתכונים ולשחק עד 3 דקות בכל משחק.</p>
+      <p class="acc-free">בלי לשלם: המתכונים והסטודיו למיתוג פתוחים לכולם בחינם, כולל הדפסה והורדה. ואפשר לשחק עד 3 דקות בכל משחק.</p>
       <form id="accForm" novalidate>
         ${window.MADLIK_PAY ? '<label class="acc-f"><span>שם (לא חובה)</span><input name="name" autocomplete="name" maxlength="80"></label><label class="acc-f"><span>מייל (לשם שליחת החשבונית והקישור)</span><input name="email" type="email" autocomplete="email" dir="ltr" required placeholder="name@example.com"></label>' : ''}
         <p class="acc-err" id="accErr" role="alert" hidden></p>
@@ -1643,7 +1642,7 @@ pages.access.after = (p, q) => {
   const card = document.getElementById('payCard'), t = String(q.t || '');
   const show = (ico, title, text) => { card.innerHTML = '<div class="pay-ico" aria-hidden="true">' + ico + '</div><h1>' + title + '</h1><p>' + text + '</p><a class="btn btn-gold" href="#/games">למשחקים</a> <a class="btn btn-light" href="#/">לעמוד הבית</a>'; };
   if(!/^[0-9a-z]{20,60}$/.test(t) || !API()) return show('❓', 'הקישור לא תקין', 'אפשר לבקש קישור חדש בדף התשלום, תחת "כבר שילמתי".');
-  apiPost({action:'accessCheck', t}).then(r => { if(!r.ok) throw 0; window.madlikSetAccess(t); show('✅', 'הגישה נפתחה!', 'כל המשחקים וההדפסות פתוחים במכשיר הזה.'); })
+  apiPost({action:'accessCheck', t}).then(r => { if(!r.ok) throw 0; window.madlikSetAccess(t); show('✅', 'הגישה נפתחה!', 'כל המשחקים פתוחים במכשיר הזה.'); })
     .catch(() => show('⚠️', 'לא הצלחנו לפתוח את הגישה', 'אפשר לבקש קישור חדש בדף התשלום, תחת "כבר שילמתי".'));
 };
 
@@ -2361,11 +2360,12 @@ const PROMOS = [
      '<p class="promo-txt">משלמים פעם אחת 10 ש״ח, ואפשר <b>לשחק על המסך, להדפיס ולהוריד</b> את כל המשחקים ללא הגבלה.</p>' +
      '<p class="promo-txt"><b>שימו לב:</b> אנחנו רוצים שתבדקו אם המשחק על המסך מתאים לכם, ולכן אפשרנו לכם לבדוק כל משחק 3 דקות בחינם לגמרי!</p>' +
      '<a class="promo-go" href="#/pay"><span>לתשלום ולכניסה מלאה</span><i aria-hidden="true">←</i></a>' +
-     '<p class="promo-small">אפשר גם להמשיך לגלוש באתר בלי לשלם · הגישה נפתחת רק במכשיר שממנו משלמים</p></div>'},
-  {id:'nuget', sup:'bmwi4bopc', from:'2026-11-20T00:00:00+02:00', until:'2026-12-05T00:00:00+02:00', // נוגט חוזר ומתחלף עם ספוקן ארט, עד סוף כ״ד בכסלו
+     '<p class="promo-small">המתכונים והסטודיו למיתוג פתוחים לכולם בחינם, כולל הדפסה והורדה. · הגישה נפתחת רק במכשיר שממנו משלמים</p></div>'},
+  {id:'nuget', sup:'bmwi4bopc', from:'2026-11-20T00:00:00+02:00', until:'2026-12-13T00:00:00+02:00', // נוגט חוזר ומתחלף עם ספוקן ארט, עד סוף כ״ד בכסלו
    html:'<div class="promo-hero"><img src="img/promo/nuget-hanukkah.webp" alt="משפחה סביב שולחן חנוכה עם סופגניות ומנות של נוגט" width="920" height="614" onerror="this.parentNode.style.display=\'none\'"><span class="ph-badge" aria-hidden="true">10%<small>הנחה</small></span></div>' +
      '<p class="promo-kick">מבצע חנוכה</p><h2 id="prT">למגיעים דרך אתר מדליק</h2>' +
      '<p class="promo-txt promo-big">בקנייה מעל <b>100 ₪</b> תקבלו <b>10% הנחה</b></p>' +
+     '<p class="promo-txt promo-shop"><b>חנות מוצרי אפייה לשירותכם</b><br>רחוב לנדא 4, בני ברק</p>' +
      '<a class="promo-go" href="#/supplier/bmwi4bopc"><span>לחנות נוגט</span><i aria-hidden="true">←</i></a>' +
      '<p class="promo-small">ההנחה למי שהגיע דרך אתר מדליק</p>'},
   {id:'spoken', sup:'bmwi5ljp0', from:'2026-11-26T08:00:00+02:00', until:'2026-12-05T00:00:00+02:00', // עד סוף כ״ד בכסלו

@@ -7,6 +7,9 @@
   function isAdmin(){ try{ return !!sessionStorage.getItem('madlik_admin'); }catch(e){ return false; } }
   function token(){ var t = ls(AK) || ''; return /^[0-9a-z]{20,60}$/.test(t) ? t : ''; }
   function has(){ return isAdmin() || !!token(); }
+  /* המתכונים והסטודיו למיתוג פתוחים לכולם בחינם, כולל הדפסה והורדה. התשלום רק על המשחקים */
+  function freeHere(){ return !/\/kids\//.test(location.pathname) && /^#\/(recipes?|studio)(\/|\?|$)/.test(location.hash); }
+  function ok(){ return has() || freeHere(); }
   function api(body){ var u = String(window.MADLIK_API || '').trim(); if(!u) return Promise.reject(new Error('no api')); return fetch(u, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(function(r){ return r.json(); }); }
   function setToken(t){ ls(AK, t); ls(CK, String(Date.now())); document.documentElement.classList.add('has-access'); closeOverlay(); }
   /* בדיקה פעם ביום שהגישה עדיין תקפה. אם אין חיבור, הגישה נשארת */
@@ -31,13 +34,13 @@
   function show(kind){
     injectCss(); if(ov && document.body.contains(ov)) return;
     var timeUp = kind === 'time';
-    var T = timeUp ? ['⏰', '3 דקות הניסיון במשחק הזה נגמרו'] : ['🖨️', 'הדפסה והורדה פתוחות למי ששילם'];
-    var P = timeUp ? 'כדי להמשיך לשחק, ולקבל <b>את כל המשחקים וההדפסות בלי הגבלה</b>, משלמים פעם אחת.' : 'משלמים פעם אחת, ואז <b>כל ההדפסות, ההורדות והמשחקים פתוחים</b> בלי הגבלה.';
+    var T = timeUp ? ['⏰', '3 דקות הניסיון במשחק הזה נגמרו'] : ['🖨️', 'הדפסה והורדה של המשחקים פתוחות למי ששילם'];
+    var P = timeUp ? 'כדי להמשיך לשחק, ולקבל <b>את כל המשחקים בלי הגבלה, כולל הדפסה והורדה</b>, משלמים פעם אחת.' : 'משלמים פעם אחת, ואז <b>כל המשחקים פתוחים: משחק על המסך, הדפסה והורדה</b>, בלי הגבלה.';
     ov = document.createElement('div'); ov.className = 'mg-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'mgT');
     ov.innerHTML = '<div class="mg-card">' + (timeUp ? '' : '<button type="button" class="mg-x" aria-label="סגירה">×</button>') + '<div class="mg-ico" aria-hidden="true">' + T[0] + '</div><h2 id="mgT">' + T[1] + '</h2><p>' + P + '</p><div class="mg-price">' + PRICE + ' ₪ · תשלום חד פעמי</div>'
       + '<button type="button" class="mg-btn" data-a="pay">להמשך ב־' + PRICE + ' ₪</button>'
       + '<button type="button" class="mg-btn alt" data-a="' + (timeUp ? 'leave' : 'close') + '">' + (timeUp ? 'יציאה ליהנות משאר האתר' : 'חזרה לאתר') + '</button>'
-      + '<p class="mg-small">הגישה נפתחת רק במכשיר שממנו משלמים</p></div>';
+      + '<p class="mg-small">הגישה נפתחת רק במכשיר שממנו משלמים</p><p class="mg-small">המתכונים והסטודיו למיתוג פתוחים לכולם בחינם, כולל הדפסה והורדה.</p></div>';
     document.body.appendChild(ov); document.body.classList.add('bn-lock');
     ov.addEventListener('click', function(e){ var b = e.target.closest('[data-a],.mg-x'); if(!b) return; var a = b.getAttribute('data-a') || 'close';
       if(a === 'pay' || a === 'restore'){ e.preventDefault(); toPay(a === 'restore'); } else if(a === 'leave') leave(); else closeOverlay(); });
@@ -46,13 +49,13 @@
   function toPay(restore){ closeOverlay(); var onSite = !!document.getElementById('app'); var h = '#/pay' + (restore ? '?restore=1' : ''); if(onSite) location.hash = h; else location.href = '/' + h; }
 
   /* ---------- שער להדפסה והורדה: מחזיר true אם מותר ---------- */
-  window.madlikGate = function(kind){ if(has()) return true; show(kind || 'print'); return false; };
+  window.madlikGate = function(kind){ if(ok()) return true; show(kind || 'print'); return false; };
   window.madlikHasAccess = has; window.madlikSetAccess = setToken; window.madlikApi = api;
 
   /* רשת ביטחון: כל window.print וכל הורדת קובץ שעוברים כאן, בלי תשלום, נעצרים */
-  var op = window.print; window.print = function(){ if(!has()){ show('print'); return; } return op.apply(this, arguments); };
+  var op = window.print; window.print = function(){ if(!ok()){ show('print'); return; } return op.apply(this, arguments); };
   var oc = HTMLAnchorElement.prototype.click;
-  HTMLAnchorElement.prototype.click = function(){ if(this.hasAttribute && this.hasAttribute('download') && !has() && !/^madlik-admin|\.csv$/i.test(this.getAttribute('download') || '') && !isAdmin()){ show('print'); return; } return oc.apply(this, arguments); };
+  HTMLAnchorElement.prototype.click = function(){ if(this.hasAttribute && this.hasAttribute('download') && !ok() && !/^madlik-admin|\.csv$/i.test(this.getAttribute('download') || '') && !isAdmin()){ show('print'); return; } return oc.apply(this, arguments); };
 
   /* ---------- זמן ניסיון במשחק ---------- */
   var cur = null, timer = null, lastTick = 0;
@@ -72,8 +75,8 @@
 
   /* חסימה מוקדמת של כפתורי הדפסה והורדה, לפני שמתחילה עבודה מיותרת */
   document.addEventListener('click', function(e){
-    if(has()) return;
-    var b = e.target.closest && e.target.closest('#printHow,#doPrint,#dPrint,#dPng,#rPrint,#shopPrint,#mnPrintAll,#mnPdf,#mnGuidePrint,#mnGuidePdf,#fbnPrint,[data-needs-access]');
+    if(ok()) return;
+    var b = e.target.closest && e.target.closest('#printHow,#doPrint,#mnPrintAll,#mnPdf,#mnGuidePrint,#mnGuidePdf,#fbnPrint,[data-needs-access]');
     if(b){ e.preventDefault(); e.stopImmediatePropagation(); show('print'); }
   }, true);
 })();
