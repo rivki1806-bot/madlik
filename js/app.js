@@ -22,7 +22,7 @@ const API2 = () => String(window.MADLIK_API2 || '').trim();
 const apiPost2 = body => fetch(API2(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 const apiPost = body => fetch(API(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 // טפסים ותוכן: נשמרים בשרת של גוגל כשהוא מחובר, ואחרת רק בדפדפן הזה
-const APP_V = 246; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
+const APP_V = 247; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
 (function versionCheck(){
   const check = () => { try{ fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
     if(!j || !(+j.v > APP_V)) return;
@@ -1603,7 +1603,7 @@ pages.pay = (p, q) => {
         <li>הדפסה והורדה של כל המשחקים והפעילויות: הוראות משחק, קלפים, חוברות ודפי צביעה</li>
         <li>חשבונית במייל</li>
       </ul>
-      <p class="acc-free">בלי לשלם: המתכונים והסטודיו למיתוג פתוחים לכולם בחינם, כולל הדפסה והורדה. ואפשר לשחק עד 3 דקות בכל משחק.</p>
+      <p class="acc-free">בלי לשלם: המתכונים והסטודיו למיתוג פתוחים לכולם בחינם, כולל הדפסה והורדה. ואפשר לשחק עד 90 שניות בכל משחק.</p>
       <form id="accForm" novalidate>
         ${window.MADLIK_PAY ? '<label class="acc-f"><span>שם (לא חובה)</span><input name="name" autocomplete="name" maxlength="80"></label><label class="acc-f"><span>מייל (לשם שליחת החשבונית והקישור)</span><input name="email" type="email" autocomplete="email" dir="ltr" required placeholder="name@example.com"></label>' : ''}
         <p class="acc-err" id="accErr" role="alert" hidden></p>
@@ -2363,7 +2363,7 @@ const PROMOS = [
    html:'<div class="promo-body-pay"><p class="promo-kick">חנוכה שמח!</p><h2 id="prT">כניסה לכל המשחקים: 10 ₪ בלבד</h2>' +
      '<p class="promo-txt">בימי החנוכה עלות הכניסה לכל המשחקים היא <b>10 ש״ח בלבד</b>.</p>' +
      '<p class="promo-txt">משלמים <b>פעם אחת 10 ש״ח, עד סוף ימי החנוכה</b>, ואפשר <b>לשחק על המסך, להדפיס ולהוריד</b> את כל המשחקים ללא הגבלה.</p>' +
-     '<p class="promo-txt"><b>שימו לב:</b> אנחנו רוצים שתבדקו אם המשחק על המסך מתאים לכם, ולכן אפשרנו לכם לבדוק כל משחק 3 דקות בחינם לגמרי!</p>' +
+     '<p class="promo-txt"><b>שימו לב:</b> אנחנו רוצים שתבדקו אם המשחק על המסך מתאים לכם, ולכן אפשרנו לכם לבדוק כל משחק 90 שניות בחינם לגמרי!</p>' +
      '<a class="promo-go" href="#/pay"><span>לתשלום ולכניסה מלאה</span><i aria-hidden="true">←</i></a>' +
      '<p class="promo-small">המתכונים והסטודיו למיתוג פתוחים לכולם בחינם, כולל הדפסה והורדה. · הגישה נפתחת רק במכשיר שממנו משלמים</p></div>'},
   {id:'nuget', sup:'bmwi4bopc', from:'2026-11-20T00:00:00+02:00', until:'2026-12-13T00:00:00+02:00', // נוגט חוזר ומתחלף עם ספוקן ארט, עד סוף כ״ד בכסלו

@@ -1,8 +1,8 @@
-/* מדליק – שער תשלום: הדפסה והורדה, וזמן ניסיון של 3 דקות בכל משחק על המסך.
+/* מדליק – שער תשלום: הדפסה והורדה, וזמן ניסיון של 90 שניות בכל משחק על המסך.
    מי ששילם 10 ₪ מקבל טוקן שנשמר במכשיר, ואז הכול פתוח. נטען מ־app.js ומדפי הילדים להדפסה. */
 (function(){
   if(window.madlikGate) return;
-  var PRICE = 10, LIMIT = 180, AK = 'madlik_access', GK = 'madlik_gt', CK = 'madlik_access_chk';
+  var PRICE = 10, LIMIT = 90, AK = 'madlik_access', GK = 'madlik_gt', CK = 'madlik_access_chk';
   function ls(k, v){ try{ if(v === undefined) return localStorage.getItem(k); if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){} return null; }
   function isAdmin(){ try{ return !!sessionStorage.getItem('madlik_admin'); }catch(e){ return false; } }
   function token(){ var t = ls(AK) || ''; return /^[0-9a-z]{20,60}$/.test(t) ? t : ''; }
@@ -34,7 +34,7 @@
   function show(kind){
     injectCss(); if(ov && document.body.contains(ov)) return;
     var timeUp = kind === 'time';
-    var T = timeUp ? ['⏰', '3 דקות הניסיון במשחק הזה נגמרו'] : ['🖨️', 'הדפסה והורדה של המשחקים פתוחות למי ששילם'];
+    var T = timeUp ? ['⏰', '90 שניות הניסיון במשחק הזה נגמרו'] : ['🖨️', 'הדפסה והורדה של המשחקים פתוחות למי ששילם'];
     var P = timeUp ? 'כדי להמשיך לשחק, ולקבל <b>את כל המשחקים בלי הגבלה, כולל הדפסה והורדה</b>, משלמים פעם אחת.' : 'משלמים פעם אחת, ואז <b>כל המשחקים פתוחים: משחק על המסך, הדפסה והורדה</b>, בלי הגבלה.';
     ov = document.createElement('div'); ov.className = 'mg-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'mgT');
     ov.innerHTML = '<div class="mg-card">' + (timeUp ? '' : '<button type="button" class="mg-x" aria-label="סגירה">×</button>') + '<div class="mg-ico" aria-hidden="true">' + T[0] + '</div><h2 id="mgT">' + T[1] + '</h2><p>' + P + '</p><div class="mg-price">' + PRICE + ' ₪ · תשלום חד פעמי עד סוף ימי החנוכה</div>'
