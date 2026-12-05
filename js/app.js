@@ -22,7 +22,7 @@ const API2 = () => String(window.MADLIK_API2 || '').trim();
 const apiPost2 = body => fetch(API2(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 const apiPost = body => fetch(API(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 // טפסים ותוכן: נשמרים בשרת של גוגל כשהוא מחובר, ואחרת רק בדפדפן הזה
-const APP_V = 245; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
+const APP_V = 246; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
 (function versionCheck(){
   const check = () => { try{ fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
     if(!j || !(+j.v > APP_V)) return;
@@ -1596,7 +1596,7 @@ pages.pay = (p, q) => {
   if(has) return '<div class="wrap pay-wrap"><div class="pay-card"><div class="pay-ico" aria-hidden="true">✅</div><h1>הגישה שלך פתוחה</h1><p>כל המשחקים פתוחים בלי הגבלה: משחק על המסך, הדפסה והורדה. תהנו!</p><a class="btn btn-gold" href="#/games">למשחקים</a> <a class="btn btn-light" href="#/">לעמוד הבית</a></div></div>';
   return pageHead('גישה מלאה למשחקים', 'תשלום אחד, וכל המשחקים פתוחים: משחק על המסך, הדפסה והורדה.', 'גישה מלאה') + `<div class="wrap acc-wrap">
     <section class="acc-card" aria-labelledby="accT">
-      <div class="acc-price"><b>${ACCESS_PRICE} ₪</b><span>תשלום חד פעמי · בלי חידוש אוטומטי</span><small class="acc-dev">הגישה נפתחת רק במכשיר שממנו משלמים</small></div>
+      <div class="acc-price"><b>${ACCESS_PRICE} ₪</b><span>תשלום חד פעמי עד סוף ימי החנוכה · בלי חידוש אוטומטי</span><small class="acc-dev">הגישה נפתחת רק במכשיר שממנו משלמים</small></div>
       <h2 id="accT">מה מקבלים?</h2>
       <ul class="acc-list">
         <li>כל המשחקים על המסך, בלי הגבלת זמן</li>
@@ -2362,7 +2362,7 @@ const PROMOS = [
   {id:'pay', from:'2026-11-01T00:00:00+02:00', until:'2026-12-20T00:00:00+02:00', // חלון הכניסה: עלות כניסה בחנוכה
    html:'<div class="promo-body-pay"><p class="promo-kick">חנוכה שמח!</p><h2 id="prT">כניסה לכל המשחקים: 10 ₪ בלבד</h2>' +
      '<p class="promo-txt">בימי החנוכה עלות הכניסה לכל המשחקים היא <b>10 ש״ח בלבד</b>.</p>' +
-     '<p class="promo-txt">משלמים פעם אחת 10 ש״ח, ואפשר <b>לשחק על המסך, להדפיס ולהוריד</b> את כל המשחקים ללא הגבלה.</p>' +
+     '<p class="promo-txt">משלמים <b>פעם אחת 10 ש״ח, עד סוף ימי החנוכה</b>, ואפשר <b>לשחק על המסך, להדפיס ולהוריד</b> את כל המשחקים ללא הגבלה.</p>' +
      '<p class="promo-txt"><b>שימו לב:</b> אנחנו רוצים שתבדקו אם המשחק על המסך מתאים לכם, ולכן אפשרנו לכם לבדוק כל משחק 3 דקות בחינם לגמרי!</p>' +
      '<a class="promo-go" href="#/pay"><span>לתשלום ולכניסה מלאה</span><i aria-hidden="true">←</i></a>' +
      '<p class="promo-small">המתכונים והסטודיו למיתוג פתוחים לכולם בחינם, כולל הדפסה והורדה. · הגישה נפתחת רק במכשיר שממנו משלמים</p></div>'},

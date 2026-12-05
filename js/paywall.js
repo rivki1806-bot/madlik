@@ -37,7 +37,7 @@
     var T = timeUp ? ['⏰', '3 דקות הניסיון במשחק הזה נגמרו'] : ['🖨️', 'הדפסה והורדה של המשחקים פתוחות למי ששילם'];
     var P = timeUp ? 'כדי להמשיך לשחק, ולקבל <b>את כל המשחקים בלי הגבלה, כולל הדפסה והורדה</b>, משלמים פעם אחת.' : 'משלמים פעם אחת, ואז <b>כל המשחקים פתוחים: משחק על המסך, הדפסה והורדה</b>, בלי הגבלה.';
     ov = document.createElement('div'); ov.className = 'mg-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'mgT');
-    ov.innerHTML = '<div class="mg-card">' + (timeUp ? '' : '<button type="button" class="mg-x" aria-label="סגירה">×</button>') + '<div class="mg-ico" aria-hidden="true">' + T[0] + '</div><h2 id="mgT">' + T[1] + '</h2><p>' + P + '</p><div class="mg-price">' + PRICE + ' ₪ · תשלום חד פעמי</div>'
+    ov.innerHTML = '<div class="mg-card">' + (timeUp ? '' : '<button type="button" class="mg-x" aria-label="סגירה">×</button>') + '<div class="mg-ico" aria-hidden="true">' + T[0] + '</div><h2 id="mgT">' + T[1] + '</h2><p>' + P + '</p><div class="mg-price">' + PRICE + ' ₪ · תשלום חד פעמי עד סוף ימי החנוכה</div>'
       + '<button type="button" class="mg-btn" data-a="pay">להמשך ב־' + PRICE + ' ₪</button>'
       + '<button type="button" class="mg-btn alt" data-a="' + (timeUp ? 'leave' : 'close') + '">' + (timeUp ? 'יציאה ליהנות משאר האתר' : 'חזרה לאתר') + '</button>'
       + '<p class="mg-small">הגישה נפתחת רק במכשיר שממנו משלמים</p><p class="mg-small">המתכונים והסטודיו למיתוג פתוחים לכולם בחינם, כולל הדפסה והורדה.</p></div>';
