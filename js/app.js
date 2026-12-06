@@ -22,7 +22,7 @@ const API2 = () => String(window.MADLIK_API2 || '').trim();
 const apiPost2 = body => fetch(API2(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 const apiPost = body => fetch(API(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 // טפסים ותוכן: נשמרים בשרת של גוגל כשהוא מחובר, ואחרת רק בדפדפן הזה
-const APP_V = 250; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
+const APP_V = 251; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
 (function versionCheck(){
   const check = () => { try{ fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
     if(!j || !(+j.v > APP_V)) return;
@@ -92,7 +92,7 @@ function countHit(name, params, path){
 }
 /* זמן שהייה במשחק: סופרים רק כשהעמוד גלוי, ושולחים ביציאה מהעמוד */
 let gameT = null;
-function gameTick(){ if(gameT && gameT.at){ gameT.ms += Date.now() - gameT.at; gameT.at = document.hidden ? 0 : Date.now(); } }
+function gameTick(){ if(gameT && gameT.at){ gameT.ms += Date.now() - gameT.at; gameT.at = (document.hidden || gameT.lock) ? 0 : Date.now(); } }
 function gameStart(id){ gameEnd(); if(!id) return; gameT = {id, ms:0, at:document.hidden ? 0 : Date.now()}; }
 function gameEnd(){
   if(!gameT) return; gameTick(); const g = gameT; gameT = null; const sec = Math.min(1800, Math.round(g.ms / 1000));
@@ -101,7 +101,9 @@ function gameEnd(){
   try{ const st = store.get('stats', {sec:{}, sup:{}}); st.game = st.game || {}; const o = st.game[g.id] = st.game[g.id] || {total:0, today:0, day:'', week:[]}; o.secs = (o.secs||0) + sec; o.timed = (o.timed||0) + 1; store.set('stats', st); }catch(e){}
   if(API()) try{ fetch(API(), {method:'POST', mode:'no-cors', keepalive:true, headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'hit', type:'gtime', id:g.id, v:visitorId(), s:sec})}).catch(()=>{}); }catch(e){}
 }
-document.addEventListener('visibilitychange', () => { if(document.hidden){ if(gameT){ const id = gameT.id; gameEnd(); gameT = {id, ms:0, at:0}; } } else if(gameT) gameT.at = Date.now(); });
+document.addEventListener('visibilitychange', () => { if(document.hidden){ if(gameT){ const id = gameT.id, lock = gameT.lock; gameEnd(); gameT = {id, ms:0, at:0, lock}; } } else if(gameT && !gameT.lock) gameT.at = Date.now(); });
+/* כשנגמרו 90 שניות הניסיון: הזמן שאחרי זה (מול חלון התשלום) לא נספר בסטטיסטיקה כזמן משחק */
+addEventListener('madlik:timeup', () => { if(gameT){ gameTick(); gameT.lock = true; gameT.at = 0; } });
 addEventListener('pagehide', gameEnd);
 /* ספירת הדפסות והורדות של מסמכים: kind = print / dl, what = מה הודפס (למשל howto:מזהה) */
 function countDoc(kind, what){
@@ -199,9 +201,9 @@ const payAct = a => { const [t, type, id, s] = a; let w = id;
   else if(type === 'sup'){ const sid = String(id).replace(/^(tel|web):/, ''), sp = findIn('suppliers', sid), nm = (sp && sp.name) || sid; w = id.startsWith('tel:') ? 'לחץ/ה על הטלפון של ' + nm : id.startsWith('web:') ? 'לחץ/ה על האתר של ' + nm : 'נכנס/ה לנותן שירות: ' + nm; }
   return '<li><span class="muted">' + esc(paTime(t)) + '</span> ' + esc(w) + '</li>'; };
 const payersHTML = r => { const c = r.count || {}, list = r.payers || [];
-  return '<div class="box pay-admin"><h2>משלמים (גישה מלאה למשחקים, 10 ₪)</h2><div class="pa-nums"><div><b>' + (c.total || 0) + '</b><span>סה״כ</span></div><div><b>' + (c.today || 0) + '</b><span>היום</span></div><div><b>' + (c.week || 0) + '</b><span>7 ימים</span></div></div>'
+  return '<div class="box pay-admin"><h2>משלמים (גישה מלאה למשחקים, 10 ₪)</h2><div class="pa-nums"><div><b>' + (c.total || 0) + '</b><span>סה״כ</span></div><div><b>' + (c.today || 0) + '</b><span>היום</span></div><div><b>' + (c.week || 0) + '</b><span>7 ימים</span></div></div>' + (list.some(p => /^ref:/.test(p.ref || '') && !/sumit/.test(p.ref)) ? '<p class="pa-warn">⚠️ ' + list.filter(p => /^ref:/.test(p.ref || '') && !/sumit/.test(p.ref)).length + ' נכנסו לדף "שילמתי" בלי לעבור בדף התשלום של סאמיט. כדאי להשוות את המספר לתשלומים בסאמיט: ייתכן שהקישור הועבר הלאה.</p>' : '')
     + '<p class="muted">נספר כל מי שחזר מדף התשלום של סאמיט לאתר. המעקב התחיל ב־6/12/2026, ולכן מי ששילם לפני כן לא מופיע כאן. השמות מופיעים בסאמיט, ואפשר להתאים לפי שעת התשלום. לחצו על משלם/ת כדי לראות מה עשה/תה באתר אחרי התשלום.</p>'
-    + (list.length ? list.map(p => '<details class="pa-p"><summary><b>משלם/ת ' + p.n + '</b> · שילם/ה ב־' + esc(paTime(p.at)) + ' · ' + (p.total || 0) + ' פעולות אחרי התשלום</summary>' + ((p.acts || []).length ? '<ol class="pa-acts">' + p.acts.map(payAct).join('') + '</ol>' : '<p class="muted">עוד לא עשה/תה כלום באתר אחרי התשלום.</p>') + '</details>').join('') : '<div class="empty">עוד אין משלמים שנרשמו מאז שהמעקב התחיל.</div>') + '</div>'; };
+    + (list.length ? list.map(p => '<details class="pa-p"><summary><b>משלם/ת ' + p.n + '</b> · שילם/ה ב־' + esc(paTime(p.at)) + ' · ' + (p.total || 0) + ' פעולות אחרי התשלום' + (/^ref:/.test(p.ref || '') && !/sumit/.test(p.ref) ? ' · <b class="pa-warn">⚠️ לא הגיע/ה מדף התשלום של סאמיט (' + esc(p.ref.slice(4)) + ')</b>' : '') + '</summary>' + ((p.acts || []).length ? '<ol class="pa-acts">' + p.acts.map(payAct).join('') + '</ol>' : '<p class="muted">עוד לא עשה/תה כלום באתר אחרי התשלום.</p>') + '</details>').join('') : '<div class="empty">עוד אין משלמים שנרשמו מאז שהמעקב התחיל.</div>') + '</div>'; };
 
 /* ---------- קלפים טיפוליים מבית מיניאטורה (יהודית לרנר) ---------- */
 const MINI = Array.from({length:20}, (_, i) => { const n = String(i + 1).padStart(2, '0'); return {n, full:'img/miniatura/card-' + n + '.webp', thumb:'img/miniatura/t-' + n + '.webp'}; });
@@ -1588,7 +1590,8 @@ pages.paid.after = (p, q) => {
   if(q.full){
     if(String(q.full) !== String(window.MADLIK_ACCESS_CODE || '-')) return show('❓', 'לא מצאנו פרטי תשלום', 'אם שילמת ועדיין לא נפתחה הגישה, כתבו לנו ונטפל בזה מיד.', '<a class="btn btn-gold" href="mailto:' + ADS_EMAIL + '">כתבו לנו</a>');
     window.madlikSetAccess('pl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 14));
-    sendHit('paid', 'access'); // נספר בניהול כמשלם/ת, וממנו רואים מה עשה/תה באתר אחרי התשלום
+    let ref = 'none'; try{ ref = new URL(document.referrer).hostname || 'none'; }catch(e){}
+    sendHit('paid', 'ref:' + ref); // נספר בניהול כמשלם/ת, וממנו רואים מה עשה/תה באתר אחרי התשלום
     try{ history.replaceState(null, '', location.pathname + '#/paid?ok=1'); }catch(e){} // הקוד לא נשאר בשורת הכתובת
     return show('🎉', 'תודה! הגישה פתוחה', 'כל המשחקים פתוחים במכשיר הזה בלי הגבלה: משחק על המסך, הדפסה והורדה. החשבונית נשלחת אליכם במייל מסאמיט.<br><small>הגישה שמורה בדפדפן הזה. ניקוי נתוני הגלישה ימחק אותה.</small>', '<a class="btn btn-gold" href="#/games">למשחקים</a> <a class="btn btn-light" href="#/">לעמוד הבית</a>');
   }

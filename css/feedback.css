@@ -308,3 +308,5 @@ html[data-pal=logo] .ad-card:not(.ad-img){padding-top:40px!important}
 .pa-p{margin:8px 0;padding:10px 14px;border-radius:14px;border:1.5px solid #F7DDE2;background:#fff}
 .pa-p summary{cursor:pointer;line-height:1.5}
 .pa-acts{margin:10px 0 0;padding:0 22px 0 0;line-height:1.7;max-height:420px;overflow:auto}
+.pa-warn{color:#B3261E}
+p.pa-warn{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:#FDECEA}

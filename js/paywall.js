@@ -44,6 +44,7 @@
       + '<p class="mg-small">הגישה נפתחת רק במכשיר שממנו משלמים</p><p class="mg-small">המתכונים והסטודיו למיתוג פתוחים לכולם בחינם, כולל הדפסה והורדה.</p></div>';
     document.body.appendChild(ov); document.body.classList.add('bn-lock');
     ov._time = timeUp;
+    if(timeUp) try{ window.dispatchEvent(new Event('madlik:timeup')); }catch(e){}
     ov.addEventListener('click', function(e){ var b = e.target.closest('[data-a],.mg-x'); if(!b) return; var a = b.getAttribute('data-a') || 'close';
       if(a === 'pay' || a === 'restore'){ e.preventDefault(); toPay(a === 'restore'); } else if(a === 'leave') leave(); else closeOverlay(); });
     var f = ov.querySelector('.mg-btn'); if(f) try{ f.focus({preventScroll:true}); }catch(e){}
@@ -66,7 +67,7 @@
   function stop(){ if(timer){ clearInterval(timer); timer = null; } if(cur){ save(cur.id, cur.s); } cur = null; }
   function tick(){ if(!cur) return; var now = Date.now(); if(!document.hidden && lastTick) cur.s += Math.min(2, (now - lastTick) / 1000); lastTick = now;
     if(has()){ stop(); return; }
-    if(cur.s >= LIMIT){ save(cur.id, LIMIT); show('time'); } else if(Math.round(cur.s) % 5 === 0) save(cur.id, cur.s); }
+    if(cur.s >= LIMIT){ cur.s = LIMIT; save(cur.id, LIMIT); show('time'); } else if(Math.round(cur.s) % 5 === 0) save(cur.id, cur.s); }
   window.madlikPlayStart = function(id){ stop(); closeOverlayIfTime(); if(!id || has()) return; cur = {id:id, s:+(used()[id] || 0)}; lastTick = Date.now();
     if(cur.s >= LIMIT){ setTimeout(function(){ if(cur && cur.id === id) show('time'); }, 400); }
     timer = setInterval(tick, 1000); };

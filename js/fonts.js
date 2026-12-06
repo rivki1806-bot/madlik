@@ -30,7 +30,7 @@ function ensure(n){
     loaded.add(n);
     link('https://fonts.googleapis.com/css2?family=' + enc(n) + wParam(n) + '&display=swap');
   }
-  try{ return Promise.race([document.fonts.load('16px "' + n + '"'), new Promise(r => setTimeout(r, 4000))]); }catch(e){ return Promise.resolve(); }
+  try{ return Promise.race([document.fonts.load('16px "' + n + '"').catch(() => {}), new Promise(r => setTimeout(r, 4000))]); /* גופן שנחסם (סינון) לא עוצר את העיצוב */ }catch(e){ return Promise.resolve(); }
 }
 function markLoaded(names){ names.forEach(n => loaded.add(n)); }
 

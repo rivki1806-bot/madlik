@@ -256,7 +256,7 @@ function payers_() {
     const d = rows[i][0] instanceof Date ? rows[i][0] : new Date(rows[i][0]), t = d.getTime(), type = rows[i][1], id = String(rows[i][2]);
     if (type === 'paid') {
       count.total++; if (Utilities.formatDate(d, 'Asia/Jerusalem', 'yyyy-MM-dd') === today) count.today++; if (now - t < 7 * DAY) count.week++;
-      if (!P[v]) { P[v] = { n: list.length + 1, at: t, total: 0, acts: [] }; list.push(P[v]); }
+      if (!P[v]) { P[v] = { n: list.length + 1, at: t, total: 0, acts: [], ref: id }; list.push(P[v]); }
       continue;
     }
     const p = P[v]; if (!p) continue;
