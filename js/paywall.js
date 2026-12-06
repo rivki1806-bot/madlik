@@ -20,7 +20,7 @@
   setTimeout(recheck, 4000);
 
   /* ---------- חלון ---------- */
-  var css = '.mg-ov{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:16px;background:rgba(43,43,46,.62);backdrop-filter:blur(4px);font-family:"Varela Round","Rubik",Arial,sans-serif;direction:rtl}'
+  var css = '.mg-ov{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;background:rgba(43,43,46,.62);backdrop-filter:blur(4px);font-family:"Varela Round","Rubik",Arial,sans-serif;direction:rtl}'
    + '.mg-card{position:relative;width:min(100%,430px);max-height:calc(100vh - 32px);overflow:auto;padding:28px 24px 22px;border-radius:26px;background:#FFFAF5;color:#2B2B2E;text-align:center;border:2px solid #F7DDE2}'
    + '.mg-ico{font-size:2.6rem;line-height:1;margin-bottom:8px}.mg-card h2{margin:0 0 8px;font-size:1.45rem;line-height:1.3}.mg-card p{margin:0 0 14px;line-height:1.55;font-size:1.02rem}'
    + '.mg-price{display:inline-block;margin:2px 0 12px;padding:6px 16px;border-radius:99px;background:#F7DDE2;font-weight:700}'
@@ -31,8 +31,9 @@
   var ov = null;
   function closeOverlay(){ if(ov){ ov.remove(); ov = null; document.body.classList.remove('bn-lock'); } }
   function leave(){ closeOverlay(); try{ if(window.madlikPlayStop) window.madlikPlayStop(); }catch(e){} if(/\/kids\//.test(location.pathname)) location.href = '/'; else location.hash = '#/'; }
+  function clearTop(){ try{ document.querySelectorAll('dialog[open]').forEach(function(d){ d.close(); }); }catch(e){} try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){} }
   function show(kind){
-    injectCss(); if(ov && document.body.contains(ov)) return;
+    injectCss(); if(kind === 'time') clearTop(); if(ov && document.body.contains(ov)){ if(kind === 'time') document.body.appendChild(ov); return; }
     var timeUp = kind === 'time';
     var T = timeUp ? ['⏰', '90 שניות הניסיון במשחק הזה נגמרו'] : ['🖨️', 'הדפסה והורדה של המשחקים פתוחות למי ששילם'];
     var P = timeUp ? 'כדי להמשיך לשחק, ולקבל <b>את כל המשחקים בלי הגבלה, כולל הדפסה והורדה</b>, משלמים פעם אחת.' : 'משלמים פעם אחת, ואז <b>כל המשחקים פתוחים: משחק על המסך, הדפסה והורדה</b>, בלי הגבלה.';
@@ -42,6 +43,7 @@
       + '<button type="button" class="mg-btn alt" data-a="' + (timeUp ? 'leave' : 'close') + '">' + (timeUp ? 'יציאה ליהנות משאר האתר' : 'חזרה לאתר') + '</button>'
       + '<p class="mg-small">הגישה נפתחת רק במכשיר שממנו משלמים</p><p class="mg-small">המתכונים והסטודיו למיתוג פתוחים לכולם בחינם, כולל הדפסה והורדה.</p></div>';
     document.body.appendChild(ov); document.body.classList.add('bn-lock');
+    ov._time = timeUp;
     ov.addEventListener('click', function(e){ var b = e.target.closest('[data-a],.mg-x'); if(!b) return; var a = b.getAttribute('data-a') || 'close';
       if(a === 'pay' || a === 'restore'){ e.preventDefault(); toPay(a === 'restore'); } else if(a === 'leave') leave(); else closeOverlay(); });
     var f = ov.querySelector('.mg-btn'); if(f) try{ f.focus({preventScroll:true}); }catch(e){}
@@ -69,6 +71,8 @@
     if(cur.s >= LIMIT){ setTimeout(function(){ if(cur && cur.id === id) show('time'); }, 400); }
     timer = setInterval(tick, 1000); };
   window.madlikPlayStop = stop;
+  /* כשהזמן נגמר: מקשי המקלדת לא מגיעים למשחק שמאחורי החלון */
+  ['keydown','keyup','keypress'].forEach(function(t){ document.addEventListener(t, function(e){ if(ov && ov._time && document.body.contains(ov) && !ov.contains(e.target)){ e.stopImmediatePropagation(); e.preventDefault(); } }, true); });
   function closeOverlayIfTime(){ if(ov && ov.querySelector('#mgT') && /נגמרו/.test(ov.querySelector('#mgT').textContent)) closeOverlay(); }
   addEventListener('pagehide', function(){ if(cur) save(cur.id, cur.s); });
   document.addEventListener('visibilitychange', function(){ lastTick = Date.now(); });
