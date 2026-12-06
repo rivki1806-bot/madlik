@@ -22,7 +22,7 @@ const API2 = () => String(window.MADLIK_API2 || '').trim();
 const apiPost2 = body => fetch(API2(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 const apiPost = body => fetch(API(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 // טפסים ותוכן: נשמרים בשרת של גוגל כשהוא מחובר, ואחרת רק בדפדפן הזה
-const APP_V = 248; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
+const APP_V = 249; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
 (function versionCheck(){
   const check = () => { try{ fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
     if(!j || !(+j.v > APP_V)) return;
@@ -187,6 +187,21 @@ const content = k => {
   return base.concat(add);
 };
 const findIn = (k,id) => content(k).find(x=>x.id===id);
+/* ניהול: משלמים ומה עשו באתר אחרי התשלום (לפי מזהה מבקר אנונימי, בלי שמות) */
+const paTime = t => new Date(t).toLocaleString('he-IL', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
+const paName = (kind, x) => { const c = (D.creators || []).find(z => z.id === x), g = findIn('games', x), r = findIn('recipes', x), t = (D.templates || []).find(z => z.id === x);
+  if(kind === 'creator') return 'פעילות ' + (c ? c.title : x); if(kind === 'design') return 'עיצוב ' + (t ? t.title : x); if(kind === 'howto') return 'הוראות ' + (g ? g.title : x); if(kind === 'recipe') return 'מתכון ' + (r ? r.title : x); return x; };
+const payAct = a => { const [t, type, id, s] = a; let w = id;
+  if(type === 'sec') w = 'נכנס/ה למדור: ' + id;
+  else if(type === 'game' || type === 'gtime'){ const cid = String(id).replace(/^play-/, ''), c = (D.creators || []).find(x => x.id === cid), g = findIn('games', id), nm = (c && c.title) || (g && g.title) || id; w = type === 'gtime' ? 'שיחק/ה ' + Math.round(s || 0) + ' שניות ב' + nm : 'פתח/ה את המשחק: ' + nm; }
+  else if(type === 'doc'){ const i = String(id).indexOf('|'), k = id.slice(0, i), what = id.slice(i + 1), j = what.indexOf(':'); w = (k === 'dl' ? 'הורדה: ' : 'הדפסה: ') + (j > 0 ? paName(what.slice(0, j), what.slice(j + 1)) : what); }
+  else if(type === 'rec'){ const r = findIn('recipes', id); w = 'מתכון: ' + ((r && r.title) || id); }
+  else if(type === 'sup'){ const sid = String(id).replace(/^(tel|web):/, ''), sp = findIn('suppliers', sid), nm = (sp && sp.name) || sid; w = id.startsWith('tel:') ? 'לחץ/ה על הטלפון של ' + nm : id.startsWith('web:') ? 'לחץ/ה על האתר של ' + nm : 'נכנס/ה לנותן שירות: ' + nm; }
+  return '<li><span class="muted">' + esc(paTime(t)) + '</span> ' + esc(w) + '</li>'; };
+const payersHTML = r => { const c = r.count || {}, list = r.payers || [];
+  return '<div class="box pay-admin"><h2>משלמים (גישה מלאה למשחקים, 10 ₪)</h2><div class="pa-nums"><div><b>' + (c.total || 0) + '</b><span>סה״כ</span></div><div><b>' + (c.today || 0) + '</b><span>היום</span></div><div><b>' + (c.week || 0) + '</b><span>7 ימים</span></div></div>'
+    + '<p class="muted">נספר כל מי שחזר מדף התשלום של סאמיט לאתר. המעקב התחיל ב־6/12/2026, ולכן מי ששילם לפני כן לא מופיע כאן. השמות מופיעים בסאמיט, ואפשר להתאים לפי שעת התשלום. לחצו על משלם/ת כדי לראות מה עשה/תה באתר אחרי התשלום.</p>'
+    + (list.length ? list.map(p => '<details class="pa-p"><summary><b>משלם/ת ' + p.n + '</b> · שילם/ה ב־' + esc(paTime(p.at)) + ' · ' + (p.total || 0) + ' פעולות אחרי התשלום</summary>' + ((p.acts || []).length ? '<ol class="pa-acts">' + p.acts.map(payAct).join('') + '</ol>' : '<p class="muted">עוד לא עשה/תה כלום באתר אחרי התשלום.</p>') + '</details>').join('') : '<div class="empty">עוד אין משלמים שנרשמו מאז שהמעקב התחיל.</div>') + '</div>'; };
 
 /* ---------- קלפים טיפוליים מבית מיניאטורה (יהודית לרנר) ---------- */
 const MINI = Array.from({length:20}, (_, i) => { const n = String(i + 1).padStart(2, '0'); return {n, full:'img/miniatura/card-' + n + '.webp', thumb:'img/miniatura/t-' + n + '.webp'}; });
@@ -1573,6 +1588,7 @@ pages.paid.after = (p, q) => {
   if(q.full){
     if(String(q.full) !== String(window.MADLIK_ACCESS_CODE || '-')) return show('❓', 'לא מצאנו פרטי תשלום', 'אם שילמת ועדיין לא נפתחה הגישה, כתבו לנו ונטפל בזה מיד.', '<a class="btn btn-gold" href="mailto:' + ADS_EMAIL + '">כתבו לנו</a>');
     window.madlikSetAccess('pl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 14));
+    sendHit('paid', 'access'); // נספר בניהול כמשלם/ת, וממנו רואים מה עשה/תה באתר אחרי התשלום
     try{ history.replaceState(null, '', location.pathname + '#/paid?ok=1'); }catch(e){} // הקוד לא נשאר בשורת הכתובת
     return show('🎉', 'תודה! הגישה פתוחה', 'כל המשחקים פתוחים במכשיר הזה בלי הגבלה: משחק על המסך, הדפסה והורדה. החשבונית נשלחת אליכם במייל מסאמיט.<br><small>הגישה שמורה בדפדפן הזה. ניקוי נתוני הגלישה ימחק אותה.</small>', '<a class="btn btn-gold" href="#/games">למשחקים</a> <a class="btn btn-light" href="#/">לעמוד הבית</a>');
   }
@@ -1851,7 +1867,7 @@ pages.admin = () => {
   let body = '';
   if(tab==='biz') body = bizTabHTML();
   if(tab==='news') body = newsTabHTML();
-  if(tab==='stats') body = live ? '<div id="sList"><div class="empty">טוענת...</div></div>' : statsHTML(localStats(), store.get('leads',[]), false);
+  if(tab==='stats') body = live ? '<div id="payList"></div><div id="sList"><div class="empty">טוענת...</div></div>' : statsHTML(localStats(), store.get('leads',[]), false);
   if(ADMIN_COLS[tab]) body = live ? '<div id="rList"><div class="empty">טוענת...</div></div>' : tbl(store.get(tab,[]), ADMIN_COLS[tab]);
   if(tab==='add') body = `<div class="two-col">
     <div class="box"><h3>עסקים מפרסמים</h3><p>הוספה ועריכה של עסקים, עם תמונה וקישור, עברו ללשונית <a href="#/admin?tab=biz"><b>עסקים מפרסמים</b></a>.</p></div>
@@ -2168,6 +2184,8 @@ pages.admin.after = () => {
         return call({action:'stats', fresh:!!fresh}).then(s => { st = s.stats; keep(); draw('עודכן עכשיו'); return p2; })
           .catch(e => { if(st) draw('העדכון לא הצליח, מוצג מה ששמור'); else sl.innerHTML = '<div class="empty">לא הצלחתי לטעון: ' + esc(e.message) + '</div>'; });
       };
+      const pl = document.getElementById('payList');
+      if(pl){ pl.innerHTML = '<div class="box pay-admin"><h2>משלמים</h2><div class="empty">טוענת...</div></div>'; call({action:'payers'}).then(r => { pl.innerHTML = payersHTML(r); }).catch(e => { pl.innerHTML = '<div class="box pay-admin"><h2>משלמים</h2><div class="empty">לא הצלחתי לטעון את המשלמים: ' + esc(e.message) + '</div></div>'; }); }
       if(cached && cached.st){ st = cached.st; ld = cached.ld || []; draw('מוצג מה שנשמר ' + ago(cached.at) + ', מעדכנת...'); } else sl.innerHTML = '<div class="empty">טוענת את הכניסות...</div>';
       load(false);
     }

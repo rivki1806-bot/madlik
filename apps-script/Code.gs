@@ -45,6 +45,7 @@ function stats_() {
       const gk = 'game|' + id + '|' + v; if (v && !seen[gk]) { seen[gk] = 1; o.uniq++; }
       continue;
     }
+    if (type === 'paid') { const P = out.paid = out.paid || { total: 0, today: 0, week: 0 }; P.total++; if (dayKey(d.getTime()) === today) P.today++; if (now - d.getTime() < 7 * DAY) P.week++; continue; } // חזרה מדף התשלום
     if (type !== 'sec' && type !== 'sup') continue;
     if (type === 'sec') {
       const A = out.all, dk = dayKey(d.getTime());
@@ -113,7 +114,7 @@ function doPost(e) {
     }
 
     if (d.action === 'hit') {
-      const type = d.type === 'sup' ? 'sup' : (d.type === 'game' || d.type === 'gtime' || d.type === 'doc' || d.type === 'rec') ? d.type : 'sec';
+      const type = d.type === 'sup' ? 'sup' : (d.type === 'game' || d.type === 'gtime' || d.type === 'doc' || d.type === 'rec' || d.type === 'paid') ? d.type : 'sec';
       hitSheet_().appendRow([new Date(), type, String(d.id || '').slice(0, 60), String(d.v || '').slice(0, 20), type === 'gtime' ? Math.min(3600, Math.max(0, Math.round(Number(d.s) || 0))) : '']);
       return json_({ ok: true });
     }
@@ -130,6 +131,7 @@ function doPost(e) {
     if (d.key !== SECRET) return json_({ ok: false, error: 'מפתח שגוי' });
 
     if (d.action === 'stats') return json_({ ok: true, stats: statsCached_(!!d.fresh) });
+    if (d.action === 'payers') return json_(Object.assign({ ok: true }, payers_()));
 
     if (d.action === 'list') {
       const rows = subsSheet_().getDataRange().getValues(), out = [];
@@ -242,4 +244,24 @@ function notifySupplier_(data) {
   if (to !== NOTIFY_COPY) opt.bcc = NOTIFY_COPY;
   if (valid_(String(data.email || ''))) opt.replyTo = String(data.email).trim();
   MailApp.sendEmail(opt);
+}
+
+// משלמים: כל מי שחזר מדף התשלום (שורת 'paid' בגיליון הכניסות), ומה עשה באתר מאז, לפי מזהה המבקר האנונימי
+function payers_() {
+  const rows = hitSheet_().getDataRange().getValues(), now = Date.now(), DAY = 864e5;
+  const today = Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'yyyy-MM-dd');
+  const P = {}, list = [], count = { total: 0, today: 0, week: 0 };
+  for (let i = 1; i < rows.length; i++) {
+    const v = String(rows[i][3]); if (!v) continue;
+    const d = rows[i][0] instanceof Date ? rows[i][0] : new Date(rows[i][0]), t = d.getTime(), type = rows[i][1], id = String(rows[i][2]);
+    if (type === 'paid') {
+      count.total++; if (Utilities.formatDate(d, 'Asia/Jerusalem', 'yyyy-MM-dd') === today) count.today++; if (now - t < 7 * DAY) count.week++;
+      if (!P[v]) { P[v] = { n: list.length + 1, at: t, total: 0, acts: [] }; list.push(P[v]); }
+      continue;
+    }
+    const p = P[v]; if (!p) continue;
+    const act = [t, type, id]; if (type === 'gtime') act.push(Number(rows[i][4]) || 0);
+    p.total++; p.acts.push(act); if (p.acts.length > 200) p.acts.shift();
+  }
+  return { count: count, payers: list.slice(-100).reverse() };
 }
