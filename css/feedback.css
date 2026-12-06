@@ -294,3 +294,7 @@ html[data-pal=logo] .ad-card:not(.ad-img){padding-top:40px!important}
 .promo-body-pay h2{margin:4px 0 14px;font-size:clamp(1.5rem,5vw,1.9rem)}
 
 .acc-dev{display:block;margin-top:4px;font-size:.82rem;opacity:.7}
+
+.acc-tips{margin:4px 0 14px;padding:12px 14px;border-radius:14px;background:#FFF7E8;border:1.5px dashed #F4B860;font-size:.92rem;line-height:1.55;text-align:right}
+.acc-tips ul{margin:6px 0 0;padding:0 18px 0 0}
+.acc-tips li{margin:3px 0}

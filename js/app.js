@@ -22,7 +22,7 @@ const API2 = () => String(window.MADLIK_API2 || '').trim();
 const apiPost2 = body => fetch(API2(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 const apiPost = body => fetch(API(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 // טפסים ותוכן: נשמרים בשרת של גוגל כשהוא מחובר, ואחרת רק בדפדפן הזה
-const APP_V = 247; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
+const APP_V = 248; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
 (function versionCheck(){
   const check = () => { try{ fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
     if(!j || !(+j.v > APP_V)) return;
@@ -1607,6 +1607,7 @@ pages.pay = (p, q) => {
       <form id="accForm" novalidate>
         ${window.MADLIK_PAY ? '<label class="acc-f"><span>שם (לא חובה)</span><input name="name" autocomplete="name" maxlength="80"></label><label class="acc-f"><span>מייל (לשם שליחת החשבונית והקישור)</span><input name="email" type="email" autocomplete="email" dir="ltr" required placeholder="name@example.com"></label>' : ''}
         <p class="acc-err" id="accErr" role="alert" hidden></p>
+        <div class="acc-tips"><b>כדי שהתשלום יעבור בפעם הראשונה:</b><ul><li>מקלידים בדיוק את <b>3 הספרות שבגב הכרטיס</b></li><li>תעודת הזהות היא של <b>בעל/ת הכרטיס</b> (אם משלמים בכרטיס של מישהו אחר, מקלידים את תעודת הזהות שלו)</li><li>אם התשלום לא עבר, <b>מחכים דקה שלמה</b> לפני שמנסים שוב. ניסיון חוזר מיד נחסם על ידי חברת האשראי</li></ul></div>
         <button type="submit" class="btn btn-gold acc-go" id="accGo">לתשלום מאובטח ב־${ACCESS_PRICE} ₪ ←</button>
         <p class="acc-note">התשלום מתבצע בדף הסליקה המאובטח של סאמיט. פרטי האשראי לא עוברים דרך האתר שלנו.<br>הגישה נפתחת רק במכשיר שממנו משלמים, לכן כדאי לשלם מהמחשב או מהטלפון שבו תשחקו ותדפיסו.</p>
       </form>
