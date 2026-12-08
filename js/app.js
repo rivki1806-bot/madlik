@@ -22,15 +22,19 @@ const API2 = () => String(window.MADLIK_API2 || '').trim();
 const apiPost2 = body => fetch(API2(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 const apiPost = body => fetch(API(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 // טפסים ותוכן: נשמרים בשרת של גוגל כשהוא מחובר, ואחרת רק בדפדפן הזה
-const APP_V = 252; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
+const APP_V = 253; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
 (function versionCheck(){
-  const check = () => { try{ fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
-    if(!j || !(+j.v > APP_V)) return;
-    const k = 'madlik_reload_' + j.v; if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1');
-    const u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString()); // כתובת חדשה = הדפדפן טוען הכול מחדש
-  }).catch(() => {}); }catch(e){} };
-  check(); let last = Date.now();
-  document.addEventListener('visibilitychange', () => { if(!document.hidden && Date.now() - last > 5 * 60e3){ last = Date.now(); check(); } });
+  /* עדכון גם לדף שכבר פתוח: בודקים כל 2 דקות, בכל מעבר עמוד ובכל חזרה ללשונית. מי ששילם ונמצא באמצע משחק פתוח לא נקטע: הטעינה מחכה שיסגור את המשחק */
+  let last = 0, want = 0;
+  const busy = () => { try{ return !!document.querySelector('.gp-ov, .overlay') && !!(window.madlikHasAccess && window.madlikHasAccess()); }catch(e){ return false; } };
+  const go = v => { if(busy()){ want = v; return; } const k = 'madlik_reload_' + v; try{ if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); }catch(e){}
+    const u = new URL(location.href); u.searchParams.set('v', v); location.replace(u.toString()); }; // כתובת חדשה = הדפדפן טוען הכול מחדש
+  const check = force => { if(want) return go(want); if(!force && Date.now() - last < 60e3) return; last = Date.now();
+    try{ fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if(j && +j.v > APP_V) go(+j.v); }).catch(() => {}); }catch(e){} };
+  check(true);
+  setInterval(() => { if(!document.hidden) check(true); }, 120e3);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) check(); });
+  addEventListener('hashchange', () => check());
 })();
 const ADMIN_PAGE = !!window.MADLIK_ADMIN_PAGE; // דף הניהול נפתח רק מהקובץ הייעודי, ולא מהאתר הציבורי
 const adminKey = () => { try{ return (sessionStorage.getItem('madlik_key')||'').trim(); }catch(e){ return ''; } };
