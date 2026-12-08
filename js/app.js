@@ -22,7 +22,7 @@ const API2 = () => String(window.MADLIK_API2 || '').trim();
 const apiPost2 = body => fetch(API2(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 const apiPost = body => fetch(API(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 // טפסים ותוכן: נשמרים בשרת של גוגל כשהוא מחובר, ואחרת רק בדפדפן הזה
-const APP_V = 254; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
+const APP_V = 255; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
 (function versionCheck(){
   /* עדכון גם לדף שכבר פתוח: בודקים כל 2 דקות, בכל מעבר עמוד ובכל חזרה ללשונית. מי ששילם ונמצא באמצע משחק פתוח לא נקטע: הטעינה מחכה שיסגור את המשחק */
   let last = 0, want = 0;
@@ -2415,18 +2415,19 @@ const PROMOS = [
      '<p class="promo-small"><a class="promo-rec" href="https://drive.google.com/file/d/1AEjskteI2pRSCD2bsyF7OizPbgw5S9_0/view" target="_blank" rel="noopener noreferrer">לקריאת ההמלצות ←</a></p>'}
 ];
 (function promoPopups(){
-  const KEY = 'madlik_promo_closed';
   if(ADMIN_PAGE) return;
-  try{ if(sessionStorage.getItem(KEY)) return; }catch(e){} // מי שסגרה חלון לא תראה עוד אחד באותה גלישה
   const now = Date.now(), live = PROMOS.filter(p => p.id === 'clack' && now >= new Date(p.from).getTime() && now < new Date(p.until).getTime());
   if(!live.length) return;
+  /* מי שסגרה חלון לא תראה אותו שוב באותה גלישה. המפתח לפי החלונות הפעילים: חלון חדש (למשל קליק קלאק) מופיע גם למי שכבר סגרה את הקודם */
+  const KEY = 'madlik_promo_closed_' + live.map(p => p.id).join('-');
+  try{ if(sessionStorage.getItem(KEY)) return; }catch(e){}
   let turn = 0; try{ turn = +localStorage.getItem('madlik_promo_turn') || 0; localStorage.setItem('madlik_promo_turn', String(turn + 1)); }catch(e){}
   live.sort((x, y) => (x.id === 'pay' ? -1 : 0) - (y.id === 'pay' ? -1 : 0)); // קודם חלון התשלום, ואחריו נוגט
   let P = live[0], idx = 0;
   let tries = 0;
   // קופץ 3 שניות אחרי הכניסה לאתר, בכל דף שהגולשת נמצאת בו, גם מעל משחק, סיור או חלון אחר
   const show = () => {
-    if(document.querySelector('.promo-ov')) return;
+    if(document.querySelector('.promo-ov')){ if(tries++ < 300) setTimeout(show, 2000); return; } // מחכים שחלון אחר (למשל חלון התשלום) ייסגר, ואז קופצים
     P = live[idx];
     if(/^#\/(pay|paid|access)/.test(location.hash)){ if(tries++ < 200) setTimeout(show, 3000); return; } // לא מקפיצים חלונות על דף התשלום
     if(/^#\/admin/.test(location.hash)){ if(tries++ < 200) setTimeout(show, 3000); return; }
