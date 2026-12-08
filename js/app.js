@@ -22,7 +22,7 @@ const API2 = () => String(window.MADLIK_API2 || '').trim();
 const apiPost2 = body => fetch(API2(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 const apiPost = body => fetch(API(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 // טפסים ותוכן: נשמרים בשרת של גוגל כשהוא מחובר, ואחרת רק בדפדפן הזה
-const APP_V = 253; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
+const APP_V = 254; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
 (function versionCheck(){
   /* עדכון גם לדף שכבר פתוח: בודקים כל 2 דקות, בכל מעבר עמוד ובכל חזרה ללשונית. מי ששילם ונמצא באמצע משחק פתוח לא נקטע: הטעינה מחכה שיסגור את המשחק */
   let last = 0, want = 0;
@@ -2392,6 +2392,13 @@ const PROMOS = [
      '<p class="promo-txt"><b>שימו לב:</b> אנחנו רוצים שתבדקו אם המשחק על המסך מתאים לכם, ולכן אפשרנו לכם לבדוק כל משחק 90 שניות בחינם לגמרי!</p>' +
      '<a class="promo-go" href="#/pay"><span>לתשלום ולכניסה מלאה</span><i aria-hidden="true">←</i></a>' +
      '<p class="promo-small">המתכונים והסטודיו למיתוג פתוחים לכולם בחינם, כולל הדפסה והורדה. · הגישה נפתחת רק במכשיר שממנו משלמים</p></div>'},
+  {id:'clack', from:'2026-12-08T00:00:00+02:00', until:'2026-12-13T00:00:00+02:00', // קליק קלאק: משחק קליקרים טלפוני, במקום נוגט, עד סוף החנוכה
+   html:'<div class="promo-hero"><img src="img/promo/clack-clickers.jpg" alt="קליק קלאק: משחק קליקרים בטלפון" width="719" height="1005" onerror="this.parentNode.style.display=\'none\'"></div>' +
+     '<p class="promo-kick">קליק קלאק · משחק קליקרים טלפוני</p><h2 id="prT">ביקשתם? קיבלתם!</h2>' +
+     '<p class="promo-txt promo-big">משחק קליקרים אטרקטיבי עם <b>הפלאפון האישי שלכם</b><br>ב־<b>150 ₪</b> בלבד</p>' +
+     '<p class="promo-gift"><b>הטבה למגיעים דרך מדליק:</b> מי שקונה משחק טלפוני יקבל <b>2 משחקים דיגיטליים במחיר משחק אחד!</b></p>' +
+     '<a class="promo-go" href="https://cliclack.clap.co.il/he/dashboard" target="_blank" rel="noopener"><span>לכניסה לאתר קליק קלאק</span><i aria-hidden="true">←</i></a>' +
+     '<p class="promo-small">ההטבה למי שהגיע דרך אתר מדליק</p>'},
   {id:'nuget', sup:'bmwi4bopc', from:'2026-11-20T00:00:00+02:00', until:'2026-12-13T00:00:00+02:00', // נוגט חוזר ומתחלף עם ספוקן ארט, עד סוף כ״ד בכסלו
    html:'<div class="promo-hero"><img src="img/promo/nuget-hanukkah.webp" alt="משפחה סביב שולחן חנוכה עם סופגניות ומנות של נוגט" width="920" height="614" onerror="this.parentNode.style.display=\'none\'"><span class="ph-badge" aria-hidden="true">10%<small>הנחה</small></span></div>' +
      '<p class="promo-kick">מבצע חנוכה</p><h2 id="prT">למגיעים דרך אתר מדליק</h2>' +
@@ -2411,7 +2418,7 @@ const PROMOS = [
   const KEY = 'madlik_promo_closed';
   if(ADMIN_PAGE) return;
   try{ if(sessionStorage.getItem(KEY)) return; }catch(e){} // מי שסגרה חלון לא תראה עוד אחד באותה גלישה
-  const now = Date.now(), live = PROMOS.filter(p => p.id === 'nuget' && now >= new Date(p.from).getTime() && now < new Date(p.until).getTime());
+  const now = Date.now(), live = PROMOS.filter(p => p.id === 'clack' && now >= new Date(p.from).getTime() && now < new Date(p.until).getTime());
   if(!live.length) return;
   let turn = 0; try{ turn = +localStorage.getItem('madlik_promo_turn') || 0; localStorage.setItem('madlik_promo_turn', String(turn + 1)); }catch(e){}
   live.sort((x, y) => (x.id === 'pay' ? -1 : 0) - (y.id === 'pay' ? -1 : 0)); // קודם חלון התשלום, ואחריו נוגט

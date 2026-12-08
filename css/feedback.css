@@ -308,3 +308,17 @@ html[data-pal=logo] .ad-card:not(.ad-img){padding-top:40px!important}
 .pa-p{margin:8px 0;padding:10px 14px;border-radius:14px;border:1.5px solid #F7DDE2;background:#fff}
 .pa-p summary{cursor:pointer;line-height:1.5}
 .pa-acts{margin:10px 0 0;padding:0 22px 0 0;line-height:1.7;max-height:420px;overflow:auto}
+/* חלון קופץ: קליק קלאק */
+html body .promo-card.promo-clack{background:radial-gradient(120% 80% at 50% 0%,#e6f7ef,#fff 62%);border-color:#1f9d7a}
+html body .promo-clack .promo-hero{aspect-ratio:719/600!important;height:auto!important;background:#0d5c4b}
+html body .promo-clack .promo-hero img{object-fit:cover!important;object-position:center top!important;animation:none!important;transform:none!important}
+html body .promo-clack .promo-hero::after{background:linear-gradient(180deg,rgba(230,247,239,0) 78%,#e6f7ef 100%)!important}
+html body .promo-clack .promo-kick{color:#0f7a5f}
+html body .promo-clack h2{color:#123b33!important}
+html body .promo-clack .promo-big b{color:#7b1fa2}
+html body .promo-clack .promo-gift{background:#f3e9fb;border-color:#7b1fa2}
+html body .promo-clack .promo-gift b{color:#6a1b9a}
+html body .promo-clack .promo-go{background:linear-gradient(120deg,#0f7a5f,#19a37f 60%,#2ec4a0);color:#fff}
+html body .promo-clack .promo-go i{color:#0f7a5f}
+@media (max-height:760px){html body .promo-clack .promo-hero{aspect-ratio:2/1!important}}
+html body .promo-clack .promo-hero{aspect-ratio:auto!important;height:clamp(140px,36vh,320px)!important}
