@@ -22,7 +22,7 @@ const API2 = () => String(window.MADLIK_API2 || '').trim();
 const apiPost2 = body => fetch(API2(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 const apiPost = body => fetch(API(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 // טפסים ותוכן: נשמרים בשרת של גוגל כשהוא מחובר, ואחרת רק בדפדפן הזה
-const APP_V = 251; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
+const APP_V = 252; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
 (function versionCheck(){
   const check = () => { try{ fetch('version.json?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(j => {
     if(!j || !(+j.v > APP_V)) return;
@@ -2248,6 +2248,7 @@ function render(){
   clearInterval(window.__adTimer);
   document.querySelectorAll('dialog[open]').forEach(d => { try{ d.close(); }catch(e){} d.remove(); }); // חלון הוראות לא נשאר פתוח מעל עמוד אחר
   document.querySelectorAll('.gk-side').forEach(e => e.remove());
+  if(window.madlikCloseGames) window.madlikCloseGames(); // חלון משחק לא נשאר פתוח מעל עמוד אחר
   if(window.MadlikEditor) window.MadlikEditor.unmount();
   const [path, qs] = (location.hash.slice(1) || '/').split('?');
   const q = Object.fromEntries(new URLSearchParams(qs||''));

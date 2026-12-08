@@ -30,7 +30,9 @@
   function injectCss(){ if(document.getElementById('mgCss')) return; var s = document.createElement('style'); s.id = 'mgCss'; s.textContent = css; (document.head || document.documentElement).appendChild(s); }
   var ov = null;
   function closeOverlay(){ if(ov){ ov.remove(); ov = null; document.body.classList.remove('bn-lock'); } }
-  function leave(){ closeOverlay(); try{ if(window.madlikPlayStop) window.madlikPlayStop(); }catch(e){} if(/\/kids\//.test(location.pathname)) location.href = '/'; else location.hash = '#/'; }
+  function leave(){ closeOverlay(); closeGames(); try{ if(window.madlikPlayStop) window.madlikPlayStop(); }catch(e){} if(/\/kids\//.test(location.pathname)) location.href = '/'; else location.hash = '#/'; }
+  function closeGames(){ try{ document.querySelectorAll('.gp-ov .gp-x, .overlay .close-x').forEach(function(b){ b.click(); }); document.querySelectorAll('.gp-ov, .overlay').forEach(function(e){ e.remove(); }); document.body.classList.remove('gp-lock'); }catch(e){} }
+  window.madlikCloseGames = closeGames;
   function clearTop(){ try{ document.querySelectorAll('dialog[open]').forEach(function(d){ d.close(); }); }catch(e){} try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){} }
   function show(kind){
     injectCss(); if(kind === 'time') clearTop(); if(ov && document.body.contains(ov)){ if(kind === 'time') document.body.appendChild(ov); return; }
@@ -49,7 +51,7 @@
       if(a === 'pay' || a === 'restore'){ e.preventDefault(); toPay(a === 'restore'); } else if(a === 'leave') leave(); else closeOverlay(); });
     var f = ov.querySelector('.mg-btn'); if(f) try{ f.focus({preventScroll:true}); }catch(e){}
   }
-  function toPay(restore){ closeOverlay(); var onSite = !!document.getElementById('app'); var h = '#/pay' + (restore ? '?restore=1' : ''); if(onSite) location.hash = h; else location.href = '/' + h; }
+  function toPay(restore){ var wasTime = !!(ov && ov._time); closeOverlay(); if(wasTime) closeGames(); var onSite = !!document.getElementById('app'); var h = '#/pay' + (restore ? '?restore=1' : ''); if(onSite) location.hash = h; else location.href = '/' + h; }
 
   /* ---------- שער להדפסה והורדה: מחזיר true אם מותר ---------- */
   window.madlikGate = function(kind){ if(ok()) return true; show(kind || 'print'); return false; };
@@ -72,6 +74,8 @@
     if(cur.s >= LIMIT){ setTimeout(function(){ if(cur && cur.id === id) show('time'); }, 400); }
     timer = setInterval(tick, 1000); };
   window.madlikPlayStop = stop;
+  /* שמירה: בלי תשלום, חלון משחק פתוח רק כשזמן הניסיון שלו נספר. אחרת (למשל אחרי יציאה מחלון התשלום) הוא נסגר */
+  setInterval(function(){ if(has()) return; if(!document.querySelector('.gp-ov, .overlay')) return; if(!cur) closeGames(); else if(cur.s >= LIMIT && !(ov && ov._time && document.body.contains(ov))) show('time'); }, 1000);
   /* כשהזמן נגמר: מקשי המקלדת לא מגיעים למשחק שמאחורי החלון */
   ['keydown','keyup','keypress'].forEach(function(t){ document.addEventListener(t, function(e){ if(ov && ov._time && document.body.contains(ov) && !ov.contains(e.target)){ e.stopImmediatePropagation(); e.preventDefault(); } }, true); });
   function closeOverlayIfTime(){ if(ov && ov.querySelector('#mgT') && /נגמרו/.test(ov.querySelector('#mgT').textContent)) closeOverlay(); }
