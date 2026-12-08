@@ -22,7 +22,7 @@ const API2 = () => String(window.MADLIK_API2 || '').trim();
 const apiPost2 = body => fetch(API2(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 const apiPost = body => fetch(API(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 // טפסים ותוכן: נשמרים בשרת של גוגל כשהוא מחובר, ואחרת רק בדפדפן הזה
-const APP_V = 256; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
+const APP_V = 257; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
 (function versionCheck(){
   /* עדכון גם לדף שכבר פתוח: בודקים כל 2 דקות, בכל מעבר עמוד ובכל חזרה ללשונית. מי ששילם ונמצא באמצע משחק פתוח לא נקטע: הטעינה מחכה שיסגור את המשחק */
   let last = 0, want = 0;
@@ -188,7 +188,7 @@ const content = k => {
   if(k === 'suppliers'){ const live = x => x.active !== false && !(x.until && Date.now() > new Date(x.until + 'T23:59:59+02:00').getTime()); const real = add.filter(live), snap = (window.MADLIK_BIZ || []).filter(live);
     if(API() && !remote) return snap.length ? snap : base; // השרת עוד לא ענה: מציגים את העסקים האמיתיים משמירה אחרונה, ולא דוגמאות
     if(API() && !remoteFresh && snap.length){ const ids = new Set(snap.map(x => String(x.id))); return snap.concat(real.filter(x => !ids.has(String(x.id)))); } // שמירה ישנה + רשימה מעודכנת מהאתר, כדי שלא יחסרו עסקים
-    const keep = snap.filter(x => ['bmwi5ljp0','bzufi1'].includes(x.id) && !real.some(r => r.id === x.id)); // ספוקן ארט נשמר בקובץ בלבד, ונשאר גם כשהשרת ענה
+    const keep = snap.filter(x => ['bmwi5ljp0','bzufi1','bclack'].includes(x.id) && !real.some(r => r.id === x.id)); // ספוקן ארט נשמר בקובץ בלבד, ונשאר גם כשהשרת ענה
     return real.length || keep.length ? real.concat(keep) : (API() && remote ? [] : base); } // כשיש עסק אמיתי אחד לפחות, כרטיסי הדוגמה מוסתרים
   return base.concat(add);
 };
@@ -2017,7 +2017,7 @@ function initBiz(call, live, fail){
   const num = o => o ? o.total : 0;
   const day = (o, k) => o ? (o[k] || 0) : 0;
   const bizData = s => { const lds = L.filter(l => l.sid === s.id || l.supplier === s.name);
-    return {s, lds, rows:[['צפיות במודעה', num(S.sup[s.id]), day(S.sup[s.id], 'today'), day(S.sup[s.id], 'week')], ['מבקרות שונות', day(S.sup[s.id], 'uniq'), '', ''], ['לחיצות על הטלפון', num(S.tel[s.id]), day(S.tel[s.id], 'today'), day(S.tel[s.id], 'week')], [s.site ? 'לחיצות על האתר' : 'לחיצות בחלון המבצע (לפני 25.11)', num(S.web[s.id]), day(S.web[s.id], 'today'), day(S.web[s.id], 'week')], ['לחיצות בחלון המבצע', num(S.sup['pop:' + s.id]), day(S.sup['pop:' + s.id], 'today'), day(S.sup['pop:' + s.id], 'week')], ['פניות שנשלחו בטופס', lds.length, '', '']]}; };
+    return {s, lds, rows:[['צפיות במודעה', num(S.sup[s.id]), day(S.sup[s.id], 'today'), day(S.sup[s.id], 'week')], ['מבקרות שונות', day(S.sup[s.id], 'uniq'), '', ''], ['לחיצות על הטלפון', num(S.tel[s.id]), day(S.tel[s.id], 'today'), day(S.tel[s.id], 'week')], [s.site ? 'לחיצות על האתר' : 'לחיצות בחלון המבצע (לפני 25.11)', num(S.web[s.id]), day(S.web[s.id], 'today'), day(S.web[s.id], 'week')], ['צפיות בחלון הקופץ', num(S.sup['popv:' + s.id]), day(S.sup['popv:' + s.id], 'today'), day(S.sup['popv:' + s.id], 'week')], ['לחיצות בחלון המבצע', num(S.sup['pop:' + s.id]), day(S.sup['pop:' + s.id], 'today'), day(S.sup['pop:' + s.id], 'week')], ['פניות שנשלחו בטופס', lds.length, '', '']]}; };
   const csvCell = x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"';
   const download = (name, txt) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + txt], {type:'text/csv;charset=utf-8'})); a.download = name; a.click(); };
   const bizCsv = items => {
@@ -2392,7 +2392,7 @@ const PROMOS = [
      '<p class="promo-txt"><b>שימו לב:</b> אנחנו רוצים שתבדקו אם המשחק על המסך מתאים לכם, ולכן אפשרנו לכם לבדוק כל משחק 90 שניות בחינם לגמרי!</p>' +
      '<a class="promo-go" href="#/pay"><span>לתשלום ולכניסה מלאה</span><i aria-hidden="true">←</i></a>' +
      '<p class="promo-small">המתכונים והסטודיו למיתוג פתוחים לכולם בחינם, כולל הדפסה והורדה. · הגישה נפתחת רק במכשיר שממנו משלמים</p></div>'},
-  {id:'clack', from:'2026-12-08T00:00:00+02:00', until:'2026-12-13T00:00:00+02:00', // קליק קלאק: משחק קליקרים טלפוני, במקום נוגט, עד סוף החנוכה
+  {id:'clack', sup:'bclack', from:'2026-12-08T00:00:00+02:00', until:'2026-12-13T00:00:00+02:00', // קליק קלאק: משחק קליקרים טלפוני, במקום נוגט, עד סוף החנוכה
    html:'<div class="promo-hero"><img src="img/promo/clack-clickers.jpg" alt="קליק קלאק: משחק קליקרים בטלפון" width="719" height="1005" onerror="this.parentNode.style.display=\'none\'"></div>' +
      '<p class="promo-kick">קליק קלאק · משחק קליקרים טלפוני</p><h2 id="prT">ביקשתם? קיבלתם!</h2>' +
      '<p class="promo-txt promo-big">משחק קליקרים אטרקטיבי עם <b>הפלאפון האישי שלכם</b><br>ב־<b>150 ₪</b> בלבד</p>' +
@@ -2433,7 +2433,7 @@ const PROMOS = [
     if(/^#\/admin/.test(location.hash)){ if(tries++ < 200) setTimeout(show, 3000); return; }
     const ov = document.createElement('div'); ov.className = 'promo-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'prT');
     ov.innerHTML = '<div class="promo-card promo-nuget promo-' + P.id + '"><button type="button" class="promo-x" aria-label="סגירה">×</button>' + P.html + '</div>';
-    document.body.appendChild(ov); document.body.classList.add('bn-lock');
+    document.body.appendChild(ov); document.body.classList.add('bn-lock'); if(P.sup) countClick('popv', P.sup); // צפייה בחלון הקופץ נספרת לעסק
     const close = () => { if(idx + 1 >= live.length){ try{ sessionStorage.setItem(KEY, '1'); }catch(e){} } else { idx++; setTimeout(show, 700); } document.removeEventListener('keydown', key); document.body.classList.remove('bn-lock'); ov.classList.add('out'); setTimeout(() => ov.remove(), 260); };
     const key = e => { if(e.key === 'Escape') close(); };
     document.addEventListener('keydown', key);
