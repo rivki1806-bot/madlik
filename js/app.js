@@ -22,7 +22,7 @@ const API2 = () => String(window.MADLIK_API2 || '').trim();
 const apiPost2 = body => fetch(API2(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 const apiPost = body => fetch(API(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 // טפסים ותוכן: נשמרים בשרת של גוגל כשהוא מחובר, ואחרת רק בדפדפן הזה
-const APP_V = 263; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
+const APP_V = 264; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
 (function versionCheck(){
   /* עדכון גם לדף שכבר פתוח: בודקים כל 2 דקות, בכל מעבר עמוד ובכל חזרה ללשונית. מי ששילם ונמצא באמצע משחק פתוח לא נקטע: הטעינה מחכה שיסגור את המשחק */
   let last = 0, want = 0;
@@ -2272,7 +2272,7 @@ pages.survey = () => {
       '<label class="sv-chip sv-big"><input type="radio" name="ideas" value="אולי בהמשך"><span><b aria-hidden="true">🙂</b>אולי בהמשך</span></label></div>' +
       '<div class="sv-months" id="svMonths" hidden><p class="sv-hint">פותחים חודש וכותבים מה היה כיף לראות בו: משחק, מתכון או עיצוב ✍️ (לא חייבים בכל החודשים)</p>' +
       SV_MONTHS.map(([m, ico, sub]) => '<details class="sv-mon' + (m === now ? ' now' : '') + '"><summary><b aria-hidden="true">' + ico + '</b><span>' + esc(m) + '<small>' + esc(sub) + '</small></span>' + (m === now ? '<em>החודש 🌟</em>' : '') + '</summary><textarea name="mon_' + esc(m) + '" rows="2" maxlength="400" placeholder="מה היית רוצה לראות באתר ב' + esc(m) + '?"></textarea></details>').join('') + '</div></section>' +
-    '<section class="sv-q"><h2><b>4</b> איזה משחק הייתם רוצים שנוסיף? 🎲</h2><textarea class="sv-in" name="game" rows="3" maxlength="500" placeholder="כל רעיון מתקבל בשמחה, גם משוגע 🤩"></textarea></section>' +
+    '<section class="sv-q"><h2><b>4</b> איזה משחק הייתם רוצים שנוסיף? 🎲</h2><textarea class="sv-in" name="game" rows="3" maxlength="500" placeholder="כל רעיון מתקבל בשמחה 🤩"></textarea></section>' +
     '<section class="sv-q"><h2><b>5</b> מה לדעתכם מיותר באתר? 🤔</h2><textarea class="sv-in" name="extra" rows="3" maxlength="500" placeholder="אנחנו אוהבים כנות, אל תתביישו 🙈"></textarea></section>' +
     '<p class="sv-err" role="alert" hidden></p><button type="submit" class="sv-go"><span>שליחה 🎉</span></button></form></div></div>';
 };
