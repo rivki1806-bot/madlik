@@ -391,3 +391,30 @@ html.has-ds .site-header{top:var(--ds-h)!important}
 @media print{.sv-page{display:none}}
 
 @media (max-width:760px){html body .site-header .main-nav:not(.open){display:none!important}html body .site-header .main-nav.open{display:flex!important}}
+
+/* רצועת החלומות בצד שמאל: צרה, צבע אחד, קופצת כמו גיף */
+html{--ds-h:0px;--ds-w:0px}html.has-ds{--ds-h:0px;--ds-w:40px}
+html.has-ds body{padding-left:var(--ds-w)}
+.dream-strip{position:fixed;top:0;bottom:0;left:0;right:auto;width:40px;height:auto;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px 0;background:#e8590c;color:#fff!important;text-align:center;writing-mode:horizontal-tb;box-shadow:3px 0 14px -4px rgba(0,0,0,.35);animation:dsHop 2.4s ease-in-out infinite}
+.dream-strip .ds-t{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;overflow:visible;text-overflow:clip;font-size:.98rem;line-height:1}
+.dream-strip .ds-ico{font-size:1.4rem;animation:dsBounce 1s ease-in-out infinite}
+.dream-strip .ds-go{writing-mode:vertical-rl;transform:rotate(180deg);padding:10px 4px;font-size:.8rem;background:#fff;color:#c2410c;animation:dsBounce 1s ease-in-out .3s infinite}
+@keyframes dsBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes dsHop{0%,70%,100%{transform:translateX(0)}78%{transform:translateX(7px)}86%{transform:translateX(0)}93%{transform:translateX(4px)}}
+.dream-strip .ds-go{animation-name:dsBounceR}
+@keyframes dsBounceR{0%,100%{transform:rotate(180deg) translateY(0)}50%{transform:rotate(180deg) translateY(9px)}}
+@media (prefers-reduced-motion:reduce){.dream-strip,.dream-strip .ds-ico,.dream-strip .ds-go{animation:none}}
+html.has-ds .site-header{top:0!important}
+.bk-btn{left:calc(14px + var(--ds-w,0px))}.to-top{left:calc(24px + var(--ds-w,0px))}.gk-side{left:calc(10px + var(--ds-w,0px))}.fb-wrap{right:14px}
+@media (max-width:560px){.dream-strip{width:34px;gap:8px;padding:8px 0;font-size:.82rem}html.has-ds{--ds-w:34px}.dream-strip .ds-t{font-size:.86rem}.dream-strip .ds-go{display:none}.sv-prog{top:58px}}
+@media print{html.has-ds body{padding-left:0}}
+html body .fb-wrap{left:calc(14px + var(--ds-w,0px))!important}
+@media (max-width:640px){html body .fb-wrap{left:calc(10px + var(--ds-w,0px))!important}}
+/* בלי כפתור נפרד: כל הרצועה לחיצה, והטקסט נכנס בגובה כל מסך */
+.dream-strip .ds-go{display:none}
+.dream-strip{justify-content:flex-start;padding-top:14px}
+@media (max-height:520px){.dream-strip .ds-t{font-size:.8rem}}
+html body .fb-wrap.fb-wrap{left:calc(14px + var(--ds-w,0px))!important}
+html body .bk-btn.bk-btn{left:calc(14px + var(--ds-w,0px))!important}
+html body .to-top.to-top{left:calc(24px + var(--ds-w,0px))!important}
+@media (max-width:640px){html body .fb-wrap.fb-wrap{left:calc(10px + var(--ds-w,0px))!important}}
