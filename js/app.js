@@ -22,7 +22,7 @@ const API2 = () => String(window.MADLIK_API2 || '').trim();
 const apiPost2 = body => fetch(API2(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 const apiPost = body => fetch(API(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 // טפסים ותוכן: נשמרים בשרת של גוגל כשהוא מחובר, ואחרת רק בדפדפן הזה
-const APP_V = 264; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
+const APP_V = 265; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
 (function versionCheck(){
   /* עדכון גם לדף שכבר פתוח: בודקים כל 2 דקות, בכל מעבר עמוד ובכל חזרה ללשונית. מי ששילם ונמצא באמצע משחק פתוח לא נקטע: הטעינה מחכה שיסגור את המשחק */
   let last = 0, want = 0;
@@ -1938,7 +1938,7 @@ function statsHTML(st, leads, live){
     [['כניסות', 'total'], ['היום', 'today'], ['7 ימים', 'week']].concat(live ? [['אנשים שונים', 'uniq']] : []).map(([lbl, k]) => `<tr><td><b>${lbl}</b></td><td><b>${n(mIn[k])}</b></td><td>${n(mOk[k])}</td><td><b>${n(Math.max(0, (mIn[k] || 0) - (mOk[k] || 0)))}</b></td><td>${mPct(mIn[k], mOk[k])}</td></tr>`).join('') + '</table></div></div>';
   const oldSrv = live && !st.rec ? '<div class="notice" style="margin-bottom:16px;border-color:#ff6a00"><b>הקוד בגוגל עדיין בגרסה ישנה.</b> בגלל זה לא נספרות כאן לחיצות על הטלפון ועל האתר, וגם לא כניסות וזמן שהייה במשחקים. כדי לתקן: בלשונית "רשימת תפוצה" מעתיקים את הקוד, מדביקים אותו בסקריפט של גוגל, ובוחרים פריסה ← ניהול פריסות ← עריכה ← גרסה חדשה ← פריסה.</div>' : '';
   const dsV = (st.sup && st.sup['strip:dreams-view']) || {total:0, today:0, week:0}, dsC = (st.sup && st.sup['strip:dreams']) || {total:0, today:0, week:0};
-  const dsBox = '<div class="box ds-admin"><h2>רצועת החלומות (בראש האתר)</h2><div class="pa-nums"><div><b>' + n(dsV.total) + '</b><span>צפיות סה״כ</span></div><div><b>' + n(dsC.total) + '</b><span>לחיצות סה״כ</span></div><div><b>' + n(dsC.today) + '</b><span>לחיצות היום</span></div></div><p class="muted">היום: ' + n(dsV.today) + ' צפיות · 7 ימים: ' + n(dsV.week) + ' צפיות, ' + n(dsC.week) + ' לחיצות. הספירה מתחילה מרגע העלאת הרצועה. גולשים בנטפרי מחמיר לא נספרים.</p></div>';
+  const dsBox = '<div class="box ds-admin"><h2>רצועת החלומות (בראש האתר)</h2><div class="pa-nums"><div><b>' + n(dsV.total) + '</b><span>צפיות סה״כ</span></div><div><b>' + n(dsC.total) + '</b><span>לחיצות סה״כ</span></div><div><b>' + n(dsC.today) + '</b><span>לחיצות היום</span></div><div><b>' + n(((st.sup && st.sup['strip:dreams-pop']) || {total:0}).total) + '</b><span>חלונות הזמנה שהוצגו</span></div></div><p class="muted">היום: ' + n(dsV.today) + ' צפיות · 7 ימים: ' + n(dsV.week) + ' צפיות, ' + n(dsC.week) + ' לחיצות. הספירה מתחילה מרגע העלאת הרצועה. גולשים בנטפרי מחמיר לא נספרים.</p></div>';
   return `${oldSrv}${dsBox}${live?'':'<div class="notice" style="margin-bottom:16px">המספרים כאן הם רק מהדפדפן הזה. כשמחברים את השרת של גוגל (בלשונית "רשימת תפוצה"), כאן יופיעו הכניסות של כל הגולשים.</div>'}
     <div class="st-tiles">${tile('כניסות בסך הכול', A.total)}${tile('היום', A.today)}${tile('7 ימים אחרונים', A.week)}${tile('גולשים שונים', A.uniq)}</div>${chart}<div class="box"><h2>כניסות לפי מדור</h2><p class="muted">סה"כ ${n(sum)} כניסות לעמודים באתר. כניסות שלך מהניהול לא נספרות.</p>${table(secs, 'מדור')}</div>${maalotBox}
     <div class="box" style="margin-top:20px"><h2>כניסות לכל מתכון</h2><p class="muted">כמה פעמים נכנסו לעמוד של כל מתכון. כניסות שלך מהניהול לא נספרות.</p>${recTable}</div>
@@ -2248,9 +2248,25 @@ function notFound(now){ const h0 = location.hash; setTimeout(() => { if(location
   if(ADMIN_PAGE || document.getElementById('dreamStrip')) return;
   const a = document.createElement('a'); a.id = 'dreamStrip'; a.className = 'dream-strip'; a.href = '#/survey';
   a.innerHTML = '<span class="ds-ico" aria-hidden="true">💡</span><span class="ds-t"><b>רוצים שנמשיך כל השנה?</b> ספרו לנו על החלומות שלכם</span><span class="ds-go" aria-hidden="true">לחצו כאן ←</span>';
-  document.body.insertBefore(a, document.body.firstChild); document.documentElement.classList.add('has-ds');
+  document.body.insertBefore(a, document.body.firstChild); document.documentElement.classList.add('has-ds'); try{ if(!localStorage.getItem('madlik_sv_done')) document.documentElement.classList.add('ds-new'); }catch(e){}
   let seen = false; const view = () => { if(seen) return; seen = true; countClick('strip', 'dreams-view'); }; setTimeout(view, 1500);
   a.addEventListener('click', () => countClick('strip', 'dreams'));
+  /* חלון הזמנה לסקר: פעם אחת לכל גולש, רק כשאין חלון אחר פתוח */
+  try{ if(localStorage.getItem('madlik_sv_done') || localStorage.getItem('madlik_sv_pop')) return; }catch(e){ return; }
+  let tries = 0;
+  const offer = () => {
+    if(++tries > 12) return;
+    if(/^#.(survey|pay|paid|admin)/.test(location.hash) || document.querySelector('.promo-ov,.mg-ov,.fb-ov,.gp-ov,.overlay') || document.hidden) return void setTimeout(offer, 6000);
+    try{ localStorage.setItem('madlik_sv_pop', String(Date.now())); }catch(e){}
+    const ov = document.createElement('div'); ov.className = 'fb-ov sv-offer'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'svoT');
+    ov.innerHTML = '<div class="fb-card sv-offer-card"><button type="button" class="fb-x" aria-label="סגירה">×</button><div class="fb-ico" aria-hidden="true">🕎</div><h2 id="svoT">רוצים שנמשיך כל השנה?</h2><p class="fb-sub">ספרו לנו על החלומות שלכם: ממה נהניתם ומה עוד תרצו לראות באתר. כמה שאלות קלילות, דקה אחת 💛</p><a class="fb-send" href="#/survey"><span>לסקר הקליל</span><i aria-hidden="true">←</i></a><button type="button" class="gp-link sv-later">לא עכשיו</button></div>';
+    document.body.appendChild(ov); countClick('strip', 'dreams-pop');
+    const close = () => { document.removeEventListener('keydown', key); ov.remove(); };
+    const key = e => { if(e.key === 'Escape') close(); };
+    document.addEventListener('keydown', key);
+    ov.addEventListener('click', e => { if(e.target === ov || e.target.closest('.fb-x') || e.target.closest('.sv-later')) return close(); if(e.target.closest('.fb-send')){ countClick('strip', 'dreams'); close(); } });
+  };
+  setTimeout(offer, 25000);
 })();
 
 /* ---------- סקר חנוכה: טופס קליל שהרצועה בראש האתר מובילה אליו ---------- */
@@ -2295,6 +2311,7 @@ pages.survey.after = () => {
     monIdeas().forEach(([m, t]) => L.push('חודש ' + m + ': ' + t));
     if(txt('game')) L.push('משחק שהיו רוצים: ' + txt('game'));
     if(txt('extra')) L.push('מיותר באתר: ' + txt('extra'));
+    try{ localStorage.setItem('madlik_sv_done', '1'); }catch(e){} document.documentElement.classList.remove('ds-new');
     record('subs', {cat:'סקר חנוכה', title:'סקר חנוכה: תשובות', text:L.join('\n'), name:'', email:'', credit:''});
     f.outerHTML = '<div class="sb-thanks sv-thanks" role="status"><div class="sb-conf" aria-hidden="true">' + ['🎉','✨','🕎','💛','🎊','⭐','🥞','🎲'].map((x, i) => '<i style="--i:' + i + '">' + x + '</i>').join('') + '</div><div class="sb-th-ico" aria-hidden="true">🥳</div><h2>תודה שעניתם!</h2><p>דעתכם חשובה לנו, כדי לתת לכם את ההנאה הגדולה ביותר 💛</p><a class="sv-go" href="#/">חזרה לאתר 🏠</a></div>';
     window.scrollTo({top:0, behavior:'smooth'});
@@ -2499,7 +2516,7 @@ const PROMOS = [
     document.addEventListener('keydown', key);
     ov.addEventListener('click', e => {
       if(e.target === ov || e.target.closest('.promo-x')) return close();
-      if(e.target.closest('.promo-go')){ if(P.sup) countClick('pop', P.sup); idx = live.length; setTimeout(close, 150); }
+      if(e.target.closest('.promo-go')){ if(P.sup){ countClick('pop', P.sup); if(/^https?:/.test((e.target.closest('.promo-go').getAttribute('href') || ''))) countClick('web', P.sup); } idx = live.length; setTimeout(close, 150); }
       else if(e.target.closest('.promo-rec')) countClick('pop', P.sup);
     });
     ov.querySelector('.promo-go').focus({preventScroll:true});

@@ -418,3 +418,10 @@ html body .fb-wrap.fb-wrap{left:calc(14px + var(--ds-w,0px))!important}
 html body .bk-btn.bk-btn{left:calc(14px + var(--ds-w,0px))!important}
 html body .to-top.to-top{left:calc(24px + var(--ds-w,0px))!important}
 @media (max-width:640px){html body .fb-wrap.fb-wrap{left:calc(10px + var(--ds-w,0px))!important}}
+
+/* נקודה מהבהבת על הרצועה עד שעונים על הסקר */
+html.ds-new .dream-strip::after{content:"";position:absolute;top:8px;right:6px;width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 0 0 0 rgba(255,255,255,.9);animation:dsPing 1.6s ease-out infinite}
+@keyframes dsPing{0%{box-shadow:0 0 0 0 rgba(255,255,255,.9)}80%,100%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
+@media (prefers-reduced-motion:reduce){html.ds-new .dream-strip::after{animation:none}}
+.sv-offer-card{text-align:center}.sv-offer-card h2{margin:8px 0}.sv-offer-card .gp-link{display:block;margin:10px auto 0}
+.sv-offer{z-index:2400}
