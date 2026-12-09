@@ -22,7 +22,7 @@ const API2 = () => String(window.MADLIK_API2 || '').trim();
 const apiPost2 = body => fetch(API2(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 const apiPost = body => fetch(API(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 // טפסים ותוכן: נשמרים בשרת של גוגל כשהוא מחובר, ואחרת רק בדפדפן הזה
-const APP_V = 260; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
+const APP_V = 261; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
 (function versionCheck(){
   /* עדכון גם לדף שכבר פתוח: בודקים כל 2 דקות, בכל מעבר עמוד ובכל חזרה ללשונית. מי ששילם ונמצא באמצע משחק פתוח לא נקטע: הטעינה מחכה שיסגור את המשחק */
   let last = 0, want = 0;
@@ -52,7 +52,7 @@ function record(kind, data){
   try{ fetch(API(), {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'submit', kind, data})}).catch(()=>{}); }catch(e){}
 }
 // ספירת כניסות: לכל מדור ולכל בעל עסק. נשלח לשרת כשהוא מחובר, ותמיד נשמר גם בדפדפן הזה
-const SECTIONS = {famBingo:'משחקים על המסך שניתנים גם להדפסה', cards:'פעילויות להדפסה', home:'עמוד הבית', games:'משחקים על המסך שניתנים גם להדפסה', game:'משחקים על המסך שניתנים גם להדפסה', create:'פעילויות להדפסה', creator:'פעילויות להדפסה', studio:'סטודיו מיתוג', edit:'סטודיו מיתוג', design:'סטודיו מיתוג', recipes:'מתכונים', recipe:'מתכונים', suppliers:'נותני שירות', supplier:'נותני שירות', advertise:'רוצים לפרסם?', submit:'שליחת רעיון', me:'האזור שלי', search:'חיפוש'};
+const SECTIONS = {survey:'סקר חנוכה', famBingo:'משחקים על המסך שניתנים גם להדפסה', cards:'פעילויות להדפסה', home:'עמוד הבית', games:'משחקים על המסך שניתנים גם להדפסה', game:'משחקים על המסך שניתנים גם להדפסה', create:'פעילויות להדפסה', creator:'פעילויות להדפסה', studio:'סטודיו מיתוג', edit:'סטודיו מיתוג', design:'סטודיו מיתוג', recipes:'מתכונים', recipe:'מתכונים', suppliers:'נותני שירות', supplier:'נותני שירות', advertise:'רוצים לפרסם?', submit:'שליחת רעיון', me:'האזור שלי', search:'חיפוש'};
 const visitorId = () => { let v = store.get('vid', ''); if(!v){ v = Math.random().toString(36).slice(2, 12); store.set('vid', v); } return v; };
 let lastHit = '';
 // לחיצה על "הטלפון שלנו" בעמוד עסק: נספרת לכל עסק. לשרת נשלחת כ"sup" עם הקידומת tel:, כך שגם שרת ישן לא ירשום כניסות מדומות
@@ -1937,7 +1937,9 @@ function statsHTML(st, leads, live){
   const maalotBox = `<div class="box" style="margin-top:20px"><h2>קישור סמינר מעלות</h2><p class="muted">"הגיעו לשער" = פתחו את הקישור וראו את מסך האישור. "אישרו ונכנסו" = כתבו מייל וסימנו אישור דיוור. ההפרש = מי שהגיע ולא אישר. נספר מ־16.11.2026, לפני כן לא נספר.</p><div style="overflow:auto"><table class="table stats-t"><tr><th></th><th>הגיעו לשער</th><th>אישרו ונכנסו</th><th>לא אישרו</th><th>אחוז שאישרו</th></tr>` +
     [['כניסות', 'total'], ['היום', 'today'], ['7 ימים', 'week']].concat(live ? [['אנשים שונים', 'uniq']] : []).map(([lbl, k]) => `<tr><td><b>${lbl}</b></td><td><b>${n(mIn[k])}</b></td><td>${n(mOk[k])}</td><td><b>${n(Math.max(0, (mIn[k] || 0) - (mOk[k] || 0)))}</b></td><td>${mPct(mIn[k], mOk[k])}</td></tr>`).join('') + '</table></div></div>';
   const oldSrv = live && !st.rec ? '<div class="notice" style="margin-bottom:16px;border-color:#ff6a00"><b>הקוד בגוגל עדיין בגרסה ישנה.</b> בגלל זה לא נספרות כאן לחיצות על הטלפון ועל האתר, וגם לא כניסות וזמן שהייה במשחקים. כדי לתקן: בלשונית "רשימת תפוצה" מעתיקים את הקוד, מדביקים אותו בסקריפט של גוגל, ובוחרים פריסה ← ניהול פריסות ← עריכה ← גרסה חדשה ← פריסה.</div>' : '';
-  return `${oldSrv}${live?'':'<div class="notice" style="margin-bottom:16px">המספרים כאן הם רק מהדפדפן הזה. כשמחברים את השרת של גוגל (בלשונית "רשימת תפוצה"), כאן יופיעו הכניסות של כל הגולשים.</div>'}
+  const dsV = (st.sup && st.sup['strip:dreams-view']) || {total:0, today:0, week:0}, dsC = (st.sup && st.sup['strip:dreams']) || {total:0, today:0, week:0};
+  const dsBox = '<div class="box ds-admin"><h2>רצועת החלומות (בראש האתר)</h2><div class="pa-nums"><div><b>' + n(dsV.total) + '</b><span>צפיות סה״כ</span></div><div><b>' + n(dsC.total) + '</b><span>לחיצות סה״כ</span></div><div><b>' + n(dsC.today) + '</b><span>לחיצות היום</span></div></div><p class="muted">היום: ' + n(dsV.today) + ' צפיות · 7 ימים: ' + n(dsV.week) + ' צפיות, ' + n(dsC.week) + ' לחיצות. הספירה מתחילה מרגע העלאת הרצועה. גולשים בנטפרי מחמיר לא נספרים.</p></div>';
+  return `${oldSrv}${dsBox}${live?'':'<div class="notice" style="margin-bottom:16px">המספרים כאן הם רק מהדפדפן הזה. כשמחברים את השרת של גוגל (בלשונית "רשימת תפוצה"), כאן יופיעו הכניסות של כל הגולשים.</div>'}
     <div class="st-tiles">${tile('כניסות בסך הכול', A.total)}${tile('היום', A.today)}${tile('7 ימים אחרונים', A.week)}${tile('גולשים שונים', A.uniq)}</div>${chart}<div class="box"><h2>כניסות לפי מדור</h2><p class="muted">סה"כ ${n(sum)} כניסות לעמודים באתר. כניסות שלך מהניהול לא נספרות.</p>${table(secs, 'מדור')}</div>${maalotBox}
     <div class="box" style="margin-top:20px"><h2>כניסות לכל מתכון</h2><p class="muted">כמה פעמים נכנסו לעמוד של כל מתכון. כניסות שלך מהניהול לא נספרות.</p>${recTable}</div>
     <div class="box" style="margin-top:20px"><h2>הדפסות והורדות של מסמכים</h2><p class="muted">כמה פעמים לחצו על הדפסה או על הורדה בכל מסמך באתר. נספרת לחיצה על הכפתור, ולא ידוע אם ההדפסה הושלמה בפועל. לחיצות שלך מהניהול לא נספרות.</p>${docsTable}</div>
@@ -2241,12 +2243,70 @@ pages.admin.after = () => {
 /* כתובת לא מוכרת: חוזרים לעמוד הבית. פריט שעוד לא נטען מהשרת (משחק, מתכון או עסק שנוספו בניהול) מקבל כמה שניות לפני ההעברה */
 function notFound(now){ const h0 = location.hash; setTimeout(() => { if(location.hash === h0 && (location.hash.split('?')[0] || '#/') !== '#/' && document.querySelector('#app [data-nf]')) location.replace(location.pathname + location.search + '#/'); }, now === true ? 0 : 3000); return '<div data-nf>' + pageHead('מעבירים אותך לעמוד הבית', '', '') + '<div class="wrap"><a class="btn btn-gold" href="#/">לעמוד הבית</a></div></div>'; }
 
+/* ---------- רצועת החלומות: דקה ומודגשת, תמיד בראש האתר, בכל העמודים ---------- */
+(function dreamStrip(){
+  if(ADMIN_PAGE || document.getElementById('dreamStrip')) return;
+  const a = document.createElement('a'); a.id = 'dreamStrip'; a.className = 'dream-strip'; a.href = '#/survey';
+  a.innerHTML = '<span class="ds-ico" aria-hidden="true">💡</span><span class="ds-t"><b>רוצים שנמשיך כל השנה?</b> ספרו לנו על החלומות שלכם</span><span class="ds-go" aria-hidden="true">לחצו כאן ←</span>';
+  document.body.insertBefore(a, document.body.firstChild); document.documentElement.classList.add('has-ds');
+  let seen = false; const view = () => { if(seen) return; seen = true; countClick('strip', 'dreams-view'); }; setTimeout(view, 1500);
+  a.addEventListener('click', () => countClick('strip', 'dreams'));
+})();
+
+/* ---------- סקר חנוכה: טופס קליל שהרצועה בראש האתר מובילה אליו ---------- */
+const SV_MONTHS = [['תשרי','🍎','ראש השנה, יום כיפור, סוכות, שמחת תורה'],['חשוון','🌧️','החורף מתחיל'],['כסלו','🕎','חנוכה'],['טבת','❄️','ימי החורף'],['שבט','🌳','ט״ו בשבט'],['אדר','🎭','פורים'],['ניסן','🫓','פסח'],['אייר','🔥','ל״ג בעומר'],['סיוון','🌾','שבועות'],['תמוז','☀️','החופש הגדול'],['אב','🕊️','ט״ו באב'],['אלול','🍯','לקראת ראש השנה']];
+const SV_ENJOY = [['🎲','המשחקים על המסך'],['🖨️','ההדפסות'],['🥞','המתכונים'],['🎨','סטודיו המיתוג'],['🏪','נותני השירות'],['✨','אחר']];
+const SV_SHARE = [['👨‍👩‍👧','משפחה'],['🧑‍🤝‍🧑','חברים'],['🏫','כיתה'],['💼','צוות'],['✨','אחר'],['🙈','עדיין לא העברתי']];
+pages.survey = () => {
+  let now = ''; try{ now = new Date().toLocaleDateString('he-IL-u-ca-hebrew', {month:'long'}).replace(/[^א-ת]/g, ''); }catch(e){}
+  const chip = (name, [ico, t]) => '<label class="sv-chip"><input type="checkbox" name="' + name + '" value="' + esc(t) + '"><span><b aria-hidden="true">' + ico + '</b>' + esc(t) + '</span></label>';
+  return '<div class="sv-page"><section class="sv-hero" aria-labelledby="svT"><div class="sv-float" aria-hidden="true"><i>🕎</i><i>✨</i><i>💛</i><i>🎉</i><i>🥞</i><i>🎲</i></div>' +
+    '<span class="sv-kick">חנוכה שמח! 🕎</span><h1 id="svT">תודה שאתם איתנו 💛</h1>' +
+    '<p>אהבתם את האתר, בקשתם עוד. אנחנו חושבים ברצינות להשאיר את האתר גם בתקופות נוספות במהלך השנה.<br>כמה שאלות קלילות, ותעזרו לנו לבנות אותו בשבילכם 🎉</p></section>' +
+    '<div class="wrap sv-wrap"><form id="svf" class="sv-form" novalidate>' +
+    '<div class="sv-prog" aria-live="polite"><i id="svBar"></i><span id="svProg">בואו נתחיל! 🚀</span></div>' +
+    '<section class="sv-q"><h2><b>1</b> ממה הכי נהניתם? 😍</h2><div class="sv-chips">' + SV_ENJOY.map(c => chip('enjoy', c)).join('') + '</div><input class="sv-in" name="enjoyText" maxlength="200" placeholder="רוצים לספר עוד? אפשר כאן 🙂"></section>' +
+    '<section class="sv-q"><h2><b>2</b> למי העברתם את האתר? 📲</h2><div class="sv-chips">' + SV_SHARE.map(c => chip('share', c)).join('') + '</div></section>' +
+    '<section class="sv-q"><h2><b>3</b> יש לכם רעיונות במעגל השנה? 🗓️</h2><div class="sv-yn">' +
+      '<label class="sv-chip sv-big"><input type="radio" name="ideas" value="כן"><span><b aria-hidden="true">💡</b>כן, יש לי רעיונות!</span></label>' +
+      '<label class="sv-chip sv-big"><input type="radio" name="ideas" value="אולי בהמשך"><span><b aria-hidden="true">🙂</b>אולי בהמשך</span></label></div>' +
+      '<div class="sv-months" id="svMonths" hidden><p class="sv-hint">פותחים חודש וכותבים מה היה כיף לראות בו: משחק, מתכון או עיצוב ✍️ (לא חייבים בכל החודשים)</p>' +
+      SV_MONTHS.map(([m, ico, sub]) => '<details class="sv-mon' + (m === now ? ' now' : '') + '"><summary><b aria-hidden="true">' + ico + '</b><span>' + esc(m) + '<small>' + esc(sub) + '</small></span>' + (m === now ? '<em>החודש 🌟</em>' : '') + '</summary><textarea name="mon_' + esc(m) + '" rows="2" maxlength="400" placeholder="מה היית רוצה לראות באתר ב' + esc(m) + '?"></textarea></details>').join('') + '</div></section>' +
+    '<section class="sv-q"><h2><b>4</b> איזה משחק הייתם רוצים שנוסיף? 🎲</h2><textarea class="sv-in" name="game" rows="3" maxlength="500" placeholder="כל רעיון מתקבל בשמחה, גם משוגע 🤩"></textarea></section>' +
+    '<section class="sv-q"><h2><b>5</b> מה לדעתכם מיותר באתר? 🤔</h2><textarea class="sv-in" name="extra" rows="3" maxlength="500" placeholder="אנחנו אוהבים כנות, אל תתביישו 🙈"></textarea></section>' +
+    '<p class="sv-err" role="alert" hidden></p><button type="submit" class="sv-go"><span>שליחה 🎉</span></button></form></div></div>';
+};
+pages.survey.after = () => {
+  const f = document.getElementById('svf'); if(!f) return; const err = f.querySelector('.sv-err');
+  const vals = n => [...f.querySelectorAll('[name="' + n + '"]:checked')].map(x => x.value);
+  const txt = n => String((f.elements[n] || {}).value || '').trim();
+  const monIdeas = () => SV_MONTHS.map(([m]) => [m, txt('mon_' + m)]).filter(x => x[1]);
+  const answered = () => [vals('enjoy').length || txt('enjoyText'), vals('share').length, vals('ideas').length, txt('game'), txt('extra')].filter(Boolean).length;
+  const prog = () => { const n = answered(); document.getElementById('svBar').style.width = (n * 20) + '%'; document.getElementById('svProg').textContent = n === 0 ? 'בואו נתחיל! 🚀' : n < 3 ? 'יופי, ממשיכים! 💪 (' + n + ' מתוך 5)' : n < 5 ? 'כמעט שם! 🌟 (' + n + ' מתוך 5)' : 'ענית על הכול! 🥳'; };
+  f.addEventListener('input', prog);
+  f.addEventListener('change', e => { if(e.target.name === 'ideas') document.getElementById('svMonths').hidden = e.target.value !== 'כן'; prog(); });
+  f.onsubmit = e => {
+    e.preventDefault(); err.hidden = true;
+    if(!answered() && !monIdeas().length){ err.textContent = 'ענו לפחות על שאלה אחת, בבקשה 🙏'; err.hidden = false; return; }
+    const L = [];
+    if(vals('enjoy').length || txt('enjoyText')) L.push('נהנו הכי מ: ' + vals('enjoy').join(', ') + (txt('enjoyText') ? ' | ' + txt('enjoyText') : ''));
+    if(vals('share').length) L.push('העבירו את האתר ל: ' + vals('share').join(', '));
+    if(vals('ideas').length) L.push('רעיונות במעגל השנה: ' + vals('ideas')[0]);
+    monIdeas().forEach(([m, t]) => L.push('חודש ' + m + ': ' + t));
+    if(txt('game')) L.push('משחק שהיו רוצים: ' + txt('game'));
+    if(txt('extra')) L.push('מיותר באתר: ' + txt('extra'));
+    record('subs', {cat:'סקר חנוכה', title:'סקר חנוכה: תשובות', text:L.join('\n'), name:'', email:'', credit:''});
+    f.outerHTML = '<div class="sb-thanks sv-thanks" role="status"><div class="sb-conf" aria-hidden="true">' + ['🎉','✨','🕎','💛','🎊','⭐','🥞','🎲'].map((x, i) => '<i style="--i:' + i + '">' + x + '</i>').join('') + '</div><div class="sb-th-ico" aria-hidden="true">🥳</div><h2>תודה שעניתם!</h2><p>דעתכם חשובה לנו, כדי לתת לכם את ההנאה הגדולה ביותר 💛</p><a class="sv-go" href="#/">חזרה לאתר 🏠</a></div>';
+    window.scrollTo({top:0, behavior:'smooth'});
+  };
+};
+
 /* ---------- ניתוב ---------- */
 const routes = [
   [/^\/?$/, 'home'], [/^\/games$/, 'games'], [/^\/game\/(.+)$/, 'game'],
   [/^\/create$/, 'create'], [/^\/create\/(.+)$/, 'creator'], [/^\/studio$/, 'studio'], [/^\/studio\/edit$/, 'edit'], [/^\/studio\/(.+)$/, 'design'],
   [/^\/recipes$/, 'recipes'], [/^\/recipe\/(.+)$/, 'recipe'], [/^\/suppliers$/, 'suppliers'],
-  [/^\/supplier\/(.+)$/, 'supplier'], [/^\/advertise$/, 'advertise'], [/^\/submit$/, 'submit'], [/^\/me$/, 'me'], [/^\/admin$/, 'admin'], [/^\/family-bingo$/, 'famBingo'], [/^\/paid$/, 'paid'], [/^\/pay$/, 'pay'], [/^\/access$/, 'access'], [/^\/maalot$/, 'maalot'], [/^\/cards$/, 'cards']
+  [/^\/supplier\/(.+)$/, 'supplier'], [/^\/advertise$/, 'advertise'], [/^\/submit$/, 'submit'], [/^\/survey$/, 'survey'], [/^\/me$/, 'me'], [/^\/admin$/, 'admin'], [/^\/family-bingo$/, 'famBingo'], [/^\/paid$/, 'paid'], [/^\/pay$/, 'pay'], [/^\/access$/, 'access'], [/^\/maalot$/, 'maalot'], [/^\/cards$/, 'cards']
 ];
 function render(){
   clearInterval(window.__adTimer);
@@ -2266,7 +2326,7 @@ function render(){
   gameEnd(); if(window.madlikPlayStop) window.madlikPlayStop(); if(!ADMIN_PAGE && window.madlikPlayStart && name === 'creator' && params[0] && (canPlay(params[0]) || params[0] === 'battle')) window.madlikPlayStart('play-' + params[0]); else if(!ADMIN_PAGE && window.madlikPlayStart && name === 'famBingo') window.madlikPlayStart('play-family-bingo');
   if(name === 'game') gameStart(params[0]); else if(name === 'creator' && params[0] && (canPlay(params[0]) || params[0] === 'battle')) gameStart('play-' + params[0]);
   if(!isAdmin && !ADMIN_PAGE) countHit(name, params, path);
-  if(!ADMIN_PAGE){ const T = {games:'משחקים על המסך שניתנים גם להדפסה', famBingo:'בינגו תמונות משפחתיות', game:'משחק לערב לביבות', create:'פעילויות להדפסה בהתאמה אישית', creator:'יצירת משחק אישי', recipes:'מתכונים לערב לביבות', recipe:'מתכון לביבות', suppliers:'נותני שירות לערב לביבות', supplier:'בעל עסק לערב לביבות', studio:'סטודיו מיתוג', design:'סטודיו מיתוג', edit:'סטודיו מיתוג', advertise:'רוצים לפרסם?', submit:'שליחת רעיון', me:'האזור שלי'}; document.title = T[name] ? T[name] + ' | מדליק' : 'מדליק – כל מה שצריך לערב לביבות | משחקים, מתכונים ומיתוג'; }
+  if(!ADMIN_PAGE){ const T = {games:'משחקים על המסך שניתנים גם להדפסה', famBingo:'בינגו תמונות משפחתיות', game:'משחק לערב לביבות', create:'פעילויות להדפסה בהתאמה אישית', creator:'יצירת משחק אישי', recipes:'מתכונים לערב לביבות', recipe:'מתכון לביבות', suppliers:'נותני שירות לערב לביבות', supplier:'בעל עסק לערב לביבות', studio:'סטודיו מיתוג', design:'סטודיו מיתוג', edit:'סטודיו מיתוג', advertise:'רוצים לפרסם?', submit:'שליחת רעיון', survey:'סקר חנוכה', me:'האזור שלי'}; document.title = T[name] ? T[name] + ' | מדליק' : 'מדליק – כל מה שצריך לערב לביבות | משחקים, מתכונים ומיתוג'; }
   if(!ADMIN_PAGE){ try{ const kind = {game:['games','משחק לערב לביבות'], recipe:['recipes','מתכון לערב לביבות'], supplier:['suppliers','בעל עסק לערב לביבות']}[name]; let it = kind ? findIn(kind[0], params[0]) : null, tail = kind ? kind[1] : '';
       if(name === 'creator'){ it = D.creators.find(x => x.id === params[0]); tail = 'פעילות להדפסה והפעלה על המסך'; } else if(name === 'design'){ it = D.templates.find(x => x.id === params[0]); tail = 'סטודיו מיתוג לערב לביבות'; }
       if(it) document.title = (it.title || it.name) + ' | ' + tail + ' | מדליק'; }catch(e){} }
