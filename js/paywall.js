@@ -5,7 +5,7 @@
   var PRICE = 10, LIMIT = 90, AK = 'madlik_access', GK = 'madlik_gt', CK = 'madlik_access_chk';
   function ls(k, v){ try{ if(v === undefined) return localStorage.getItem(k); if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){} return null; }
   function isAdmin(){ try{ return !!sessionStorage.getItem('madlik_admin'); }catch(e){ return false; } }
-  function token(){ var t = ls(AK) || ''; return /^[0-9a-z]{20,60}$/.test(t) ? t : ''; }
+  function token(){ var t = ls(AK) || ''; return (/^[0-9a-z]{20,60}$/.test(t) || /^pl[0-9a-z]{12,58}$/.test(t)) ? t : ''; } // קוד מדף התשלום שיצא קצר מדי מזוהה גם הוא
   function has(){ return isAdmin() || !!token(); }
   /* המתכונים והסטודיו למיתוג פתוחים לכולם בחינם, כולל הדפסה והורדה. התשלום רק על המשחקים */
   function freeHere(){ return !/\/kids\//.test(location.pathname) && /^#\/(recipes?|studio)(\/|\?|$)/.test(location.hash); }

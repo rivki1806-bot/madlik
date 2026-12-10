@@ -22,7 +22,7 @@ const API2 = () => String(window.MADLIK_API2 || '').trim();
 const apiPost2 = body => fetch(API2(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 const apiPost = body => fetch(API(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 // טפסים ותוכן: נשמרים בשרת של גוגל כשהוא מחובר, ואחרת רק בדפדפן הזה
-const APP_V = 266; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
+const APP_V = 267; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
 (function versionCheck(){
   /* עדכון גם לדף שכבר פתוח: בודקים כל 2 דקות, בכל מעבר עמוד ובכל חזרה ללשונית. מי ששילם ונמצא באמצע משחק פתוח לא נקטע: הטעינה מחכה שיסגור את המשחק */
   let last = 0, want = 0;
@@ -1593,7 +1593,7 @@ pages.paid.after = (p, q) => {
   }
   if(q.full){
     if(String(q.full) !== String(window.MADLIK_ACCESS_CODE || '-')) return show('❓', 'לא מצאנו פרטי תשלום', 'אם שילמת ועדיין לא נפתחה הגישה, כתבו לנו ונטפל בזה מיד.', '<a class="btn btn-gold" href="mailto:' + ADS_EMAIL + '">כתבו לנו</a>');
-    window.madlikSetAccess('pl' + Date.now().toString(36) + Math.random().toString(36).slice(2, 14));
+    window.madlikSetAccess('pl' + Date.now().toString(36) + (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2) + '0000000000000000').slice(0, 16)); // תמיד באורך מלא (קוד קצר מדי לא זוהה)
     sendHit('paid', 'access'); // נספר בניהול כמשלם/ת, וממנו רואים מה עשה/תה באתר אחרי התשלום
     try{ history.replaceState(null, '', location.pathname + '#/paid?ok=1'); }catch(e){} // הקוד לא נשאר בשורת הכתובת
     return show('🎉', 'תודה! הגישה פתוחה', 'כל המשחקים פתוחים במכשיר הזה בלי הגבלה: משחק על המסך, הדפסה והורדה. החשבונית נשלחת אליכם במייל מסאמיט.<br><small>הגישה שמורה בדפדפן הזה. ניקוי נתוני הגלישה ימחק אותה.</small>', '<a class="btn btn-gold" href="#/games">למשחקים</a> <a class="btn btn-light" href="#/">לעמוד הבית</a>');
