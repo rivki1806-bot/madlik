@@ -22,7 +22,7 @@ const API2 = () => String(window.MADLIK_API2 || '').trim();
 const apiPost2 = body => fetch(API2(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 const apiPost = body => fetch(API(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 // טפסים ותוכן: נשמרים בשרת של גוגל כשהוא מחובר, ואחרת רק בדפדפן הזה
-const APP_V = 267; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
+const APP_V = 268; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
 (function versionCheck(){
   /* עדכון גם לדף שכבר פתוח: בודקים כל 2 דקות, בכל מעבר עמוד ובכל חזרה ללשונית. מי ששילם ונמצא באמצע משחק פתוח לא נקטע: הטעינה מחכה שיסגור את המשחק */
   let last = 0, want = 0;
@@ -2245,7 +2245,7 @@ function notFound(now){ const h0 = location.hash; setTimeout(() => { if(location
 
 /* ---------- רצועת החלומות: דקה ומודגשת, תמיד בראש האתר, בכל העמודים ---------- */
 (function dreamStrip(){
-  if(ADMIN_PAGE || document.getElementById('dreamStrip')) return;
+  if(ADMIN_PAGE || window.MADLIK_CLOSED || document.getElementById('dreamStrip')) return;
   const a = document.createElement('a'); a.id = 'dreamStrip'; a.className = 'dream-strip'; a.href = '#/survey';
   a.innerHTML = '<span class="ds-ico" aria-hidden="true">💡</span><span class="ds-t"><b>רוצים שנמשיך כל השנה?</b> ספרו לנו על החלומות שלכם</span><span class="ds-go" aria-hidden="true">לחצו כאן ←</span>';
   document.body.insertBefore(a, document.body.firstChild); document.documentElement.classList.add('has-ds'); try{ if(!localStorage.getItem('madlik_sv_done')) document.documentElement.classList.add('ds-new'); }catch(e){}
@@ -2318,6 +2318,26 @@ pages.survey.after = () => {
   };
 };
 
+/* ---------- האתר סגור לגולשים: עמוד הסגירה (js/closed.js). הסקר נשאר פתוח ---------- */
+pages.closed = () => '<div class="cl-page"><div class="cl-float" aria-hidden="true"><i>🕎</i><i>✨</i><i>💛</i><i>🎉</i><i>🥞</i><i>🎲</i></div>' +
+  '<main class="cl-card"><div class="cl-ico" aria-hidden="true">🕎</div><h1>תודה על האמון שנתתם בנו!</h1>' +
+  '<p class="cl-big">היה לנו חודש מהנה ביחד</p>' +
+  '<div class="cl-num"><b>90,000</b><span>כניסות נספרו באתר!</span></div>' +
+  '<p>תודה על המשובים החמים והפידבקים המפרגנים! 💛</p>' +
+  '<p>בקרוב נחזור עם תכנים חדשים ושווים,<br>עם חידושים מרעננים ורעיונות שנתתם לנו בסקר</p>' +
+  '<form class="cl-form" id="clForm" novalidate><label for="clMail">אם תרצו לקבל חדשות ועדכונים על פתיחת האתר ועל תוכן חדש שנפתח, רשמו לנו את כתובת המייל שלכם כאן ושלחו את הטופס</label>' +
+  '<div class="cl-row"><input id="clMail" name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="המייל שלכם" required><button type="submit"><span>שליחה</span></button></div><p class="cl-msg" role="status" hidden></p></form>' +
+  '<p class="cl-survey">להשתתפות בסקר חנוכה תשפ״ז הכנסו <a href="#/survey">כאן</a> 🎉</p></main>' +
+  '<footer class="cl-credit"><b>אוטוקליק</b> · <span dir="ltr">AutoClick</span><br>בניית אתרים ומערכות אוטומטיות לעסקים<br><span dir="ltr">Websites &amp; automation systems for businesses</span><br><a href="tel:0556771806" dir="ltr">055-677-1806</a> · <a href="mailto:rivki1806@gmail.com" dir="ltr">rivki1806@gmail.com</a></footer></div>';
+pages.closed.after = () => {
+  document.title = 'תודה ונתראה בקרוב | מדליק';
+  const f = document.getElementById('clForm'); if(!f) return; const msg = f.querySelector('.cl-msg');
+  f.onsubmit = e => { e.preventDefault(); const email = f.elements.email.value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ msg.textContent = 'כתובת המייל לא נראית תקינה'; msg.hidden = false; msg.className = 'cl-msg bad'; return; }
+    subscribe(email, 'סגירת האתר'); store.set('subscribedEmail', email);
+    f.innerHTML = '<p class="cl-msg ok"><b>תודה, נרשמתם! 💛</b><br>נעדכן אתכם כשהאתר נפתח ועל כל תוכן חדש.</p>'; };
+};
+
 /* ---------- ניתוב ---------- */
 const routes = [
   [/^\/?$/, 'home'], [/^\/games$/, 'games'], [/^\/game\/(.+)$/, 'game'],
@@ -2335,6 +2355,7 @@ function render(){
   const q = Object.fromEntries(new URLSearchParams(qs||''));
   let name = null, params = [];
   for(const [re,n] of routes){ const m = path.match(re); if(m){ name = n; params = m.slice(1).map(decodeURIComponent); break; } }
+  if(window.MADLIK_CLOSED && !ADMIN_PAGE && name !== 'survey'){ name = 'closed'; params = []; } // האתר סגור: רק עמוד הסגירה והסקר
   app.onclick = null; app.onchange = null;
   document.body.classList.toggle('is-home', name === 'home');
   app.innerHTML = name ? pages[name](params, q) : notFound(true);
@@ -2492,7 +2513,7 @@ const PROMOS = [
      '<p class="promo-small"><a class="promo-rec" href="https://drive.google.com/file/d/1AEjskteI2pRSCD2bsyF7OizPbgw5S9_0/view" target="_blank" rel="noopener noreferrer">לקריאת ההמלצות ←</a></p>'}
 ];
 (function promoPopups(){
-  if(ADMIN_PAGE) return;
+  if(ADMIN_PAGE || window.MADLIK_CLOSED) return;
   const now = Date.now(), live = PROMOS.filter(p => p.id === 'clack' && now >= new Date(p.from).getTime() && now < new Date(p.until).getTime());
   if(!live.length) return;
   /* מי שסגרה חלון לא תראה אותו שוב באותה גלישה. המפתח לפי החלונות הפעילים: חלון חדש (למשל קליק קלאק) מופיע גם למי שכבר סגרה את הקודם */
