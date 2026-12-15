@@ -442,3 +442,22 @@ html body .to-top.to-top{left:calc(24px + var(--ds-w,0px))!important}
 .cl-float i{position:absolute;font-style:normal;font-size:2rem;opacity:.45;animation:svBob 6s ease-in-out infinite}
 .cl-float i:nth-child(1){top:8%;right:8%}.cl-float i:nth-child(2){top:70%;right:10%;animation-delay:-1s}.cl-float i:nth-child(3){top:18%;left:9%;animation-delay:-2s}.cl-float i:nth-child(4){top:76%;left:8%;animation-delay:-3s}.cl-float i:nth-child(5){top:4%;left:42%;animation-delay:-4s}.cl-float i:nth-child(6){top:88%;right:44%;animation-delay:-5s}
 @media (prefers-reduced-motion:reduce){.cl-ico,.cl-float i{animation:none}}
+
+.cl-chk{display:flex;align-items:flex-start;gap:10px;text-align:right;font-weight:600;cursor:pointer;line-height:1.5}.cl-chk input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:#d9480f}
+/* סגירה: בלי הנפשות, והכול על מסך אחד בלי גלילה */
+.cl-ico,.cl-float i{animation:none!important}
+.cl-page{height:100vh;height:100dvh;min-height:0;gap:clamp(6px,1.6vh,14px);padding:clamp(8px,2vh,24px) 12px;overflow:hidden}
+.cl-card{gap:clamp(5px,1.3vh,12px);padding:clamp(12px,2.6vh,30px) clamp(14px,3vw,32px);border-radius:26px}
+.cl-card h1{font-size:clamp(1.25rem,4.4vh,2.3rem)}
+.cl-card p{font-size:clamp(.82rem,2.2vh,1.05rem);line-height:1.45}.cl-big{font-size:clamp(.95rem,2.6vh,1.2rem)!important}
+.cl-ico{font-size:clamp(1.7rem,5vh,2.8rem)}
+.cl-num{padding:clamp(4px,1vh,10px);border-radius:18px}.cl-num b{font-size:clamp(1.8rem,6.4vh,3.2rem)}.cl-num span{font-size:clamp(.8rem,2vh,1rem)}
+.cl-form{gap:clamp(4px,1vh,8px);padding:clamp(8px,1.6vh,14px);margin-top:0}
+.cl-form label{font-size:clamp(.78rem,1.9vh,.98rem);line-height:1.4}
+.cl-row input{padding:clamp(7px,1.3vh,11px) 14px;font-size:clamp(.85rem,2vh,1rem)}.cl-row button{padding:clamp(7px,1.3vh,11px) 22px;font-size:clamp(.85rem,2vh,1rem)}
+.cl-chk{font-size:clamp(.74rem,1.8vh,.92rem)!important}.cl-chk input{width:18px;height:18px}
+.cl-msg{font-size:clamp(.78rem,1.9vh,.95rem);margin:0}.cl-survey{font-size:clamp(.82rem,2vh,1rem)!important}
+.cl-credit{font-size:clamp(.7rem,1.7vh,.88rem);line-height:1.35}
+@media (max-height:520px){.cl-page{height:auto;min-height:100dvh;overflow:auto}}
+.cl-float i:nth-child(6){display:none}
+@media (max-height:660px) and (max-width:480px){.cl-page{height:auto;min-height:100dvh;overflow:auto}}

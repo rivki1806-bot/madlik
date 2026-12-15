@@ -22,7 +22,7 @@ const API2 = () => String(window.MADLIK_API2 || '').trim();
 const apiPost2 = body => fetch(API2(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 const apiPost = body => fetch(API(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 // טפסים ותוכן: נשמרים בשרת של גוגל כשהוא מחובר, ואחרת רק בדפדפן הזה
-const APP_V = 268; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
+const APP_V = 269; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
 (function versionCheck(){
   /* עדכון גם לדף שכבר פתוח: בודקים כל 2 דקות, בכל מעבר עמוד ובכל חזרה ללשונית. מי ששילם ונמצא באמצע משחק פתוח לא נקטע: הטעינה מחכה שיסגור את המשחק */
   let last = 0, want = 0;
@@ -2326,7 +2326,7 @@ pages.closed = () => '<div class="cl-page"><div class="cl-float" aria-hidden="tr
   '<p>תודה על המשובים החמים והפידבקים המפרגנים! 💛</p>' +
   '<p>בקרוב נחזור עם תכנים חדשים ושווים,<br>עם חידושים מרעננים ורעיונות שנתתם לנו בסקר</p>' +
   '<form class="cl-form" id="clForm" novalidate><label for="clMail">אם תרצו לקבל חדשות ועדכונים על פתיחת האתר ועל תוכן חדש שנפתח, רשמו לנו את כתובת המייל שלכם כאן ושלחו את הטופס</label>' +
-  '<div class="cl-row"><input id="clMail" name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="המייל שלכם" required><button type="submit"><span>שליחה</span></button></div><p class="cl-msg" role="status" hidden></p></form>' +
+  '<div class="cl-row"><input id="clMail" name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="המייל שלכם" required><button type="submit"><span>שליחה</span></button></div><label class="cl-chk"><input type="checkbox" name="ok" id="clOk"><span>אני מאשר/ת קבלת דיוור: חדשות ועדכונים על פתיחת האתר ועל תוכן חדש</span></label><p class="cl-msg" role="status" hidden></p></form>' +
   '<p class="cl-survey">להשתתפות בסקר חנוכה תשפ״ז הכנסו <a href="#/survey">כאן</a> 🎉</p></main>' +
   '<footer class="cl-credit"><b>אוטוקליק</b> · <span dir="ltr">AutoClick</span><br>בניית אתרים ומערכות אוטומטיות לעסקים<br><span dir="ltr">Websites &amp; automation systems for businesses</span><br><a href="tel:0556771806" dir="ltr">055-677-1806</a> · <a href="mailto:rivki1806@gmail.com" dir="ltr">rivki1806@gmail.com</a></footer></div>';
 pages.closed.after = () => {
@@ -2334,7 +2334,8 @@ pages.closed.after = () => {
   const f = document.getElementById('clForm'); if(!f) return; const msg = f.querySelector('.cl-msg');
   f.onsubmit = e => { e.preventDefault(); const email = f.elements.email.value.trim();
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ msg.textContent = 'כתובת המייל לא נראית תקינה'; msg.hidden = false; msg.className = 'cl-msg bad'; return; }
-    subscribe(email, 'סגירת האתר'); store.set('subscribedEmail', email);
+    if(!f.elements.ok.checked){ msg.textContent = 'כדי להירשם צריך לסמן וי באישור קבלת הדיוור'; msg.hidden = false; msg.className = 'cl-msg bad'; return; }
+    subscribe(email, 'סגירת האתר - אישר דיוור'); store.set('subscribedEmail', email);
     f.innerHTML = '<p class="cl-msg ok"><b>תודה, נרשמתם! 💛</b><br>נעדכן אתכם כשהאתר נפתח ועל כל תוכן חדש.</p>'; };
 };
 
