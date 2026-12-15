@@ -22,7 +22,7 @@ const API2 = () => String(window.MADLIK_API2 || '').trim();
 const apiPost2 = body => fetch(API2(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 const apiPost = body => fetch(API(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}).then(r=>r.json());
 // טפסים ותוכן: נשמרים בשרת של גוגל כשהוא מחובר, ואחרת רק בדפדפן הזה
-const APP_V = 269; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
+const APP_V = 270; // מספר הגרסה. בכל העלאה מעלים אותו כאן וגם בקובץ version.json
 (function versionCheck(){
   /* עדכון גם לדף שכבר פתוח: בודקים כל 2 דקות, בכל מעבר עמוד ובכל חזרה ללשונית. מי ששילם ונמצא באמצע משחק פתוח לא נקטע: הטעינה מחכה שיסגור את המשחק */
   let last = 0, want = 0;
@@ -2272,7 +2272,7 @@ function notFound(now){ const h0 = location.hash; setTimeout(() => { if(location
 /* ---------- סקר חנוכה: טופס קליל שהרצועה בראש האתר מובילה אליו ---------- */
 const SV_MONTHS = [['תשרי','🍎','ראש השנה, יום כיפור, סוכות, שמחת תורה'],['חשוון','🌧️','החורף מתחיל'],['כסלו','🕎','חנוכה'],['טבת','❄️','ימי החורף'],['שבט','🌳','ט״ו בשבט'],['אדר','🎭','פורים'],['ניסן','🫓','פסח'],['אייר','🔥','ל״ג בעומר'],['סיוון','🌾','שבועות'],['תמוז','☀️','החופש הגדול'],['אב','🕊️','ט״ו באב'],['אלול','🍯','לקראת ראש השנה']];
 const SV_ENJOY = [['🎲','המשחקים על המסך'],['🖨️','ההדפסות'],['🥞','המתכונים'],['🎨','סטודיו המיתוג'],['🏪','נותני השירות'],['✨','אחר']];
-const SV_SHARE = [['👨‍👩‍👧','משפחה'],['🧑‍🤝‍🧑','חברים'],['🏫','כיתה'],['💼','צוות'],['✨','אחר'],['🙈','עדיין לא העברתי']];
+const SV_SHARE = [['👨‍👩‍👧','משפחה'],['🧑‍🤝‍🧑','חברים'],['🏫','כיתה'],['💼','צוות'],['✨','אחר']];
 pages.survey = () => {
   let now = ''; try{ now = new Date().toLocaleDateString('he-IL-u-ca-hebrew', {month:'long'}).replace(/[^א-ת]/g, ''); }catch(e){}
   const chip = (name, [ico, t]) => '<label class="sv-chip"><input type="checkbox" name="' + name + '" value="' + esc(t) + '"><span><b aria-hidden="true">' + ico + '</b>' + esc(t) + '</span></label>';
@@ -2284,8 +2284,7 @@ pages.survey = () => {
     '<section class="sv-q"><h2><b>1</b> ממה הכי נהניתם? 😍</h2><div class="sv-chips">' + SV_ENJOY.map(c => chip('enjoy', c)).join('') + '</div><input class="sv-in" name="enjoyText" maxlength="200" placeholder="רוצים לספר עוד? אפשר כאן 🙂"></section>' +
     '<section class="sv-q"><h2><b>2</b> למי העברתם את האתר? 📲</h2><div class="sv-chips">' + SV_SHARE.map(c => chip('share', c)).join('') + '</div></section>' +
     '<section class="sv-q"><h2><b>3</b> יש לכם רעיונות במעגל השנה? 🗓️</h2><div class="sv-yn">' +
-      '<label class="sv-chip sv-big"><input type="radio" name="ideas" value="כן"><span><b aria-hidden="true">💡</b>כן, יש לי רעיונות!</span></label>' +
-      '<label class="sv-chip sv-big"><input type="radio" name="ideas" value="אולי בהמשך"><span><b aria-hidden="true">🙂</b>אולי בהמשך</span></label></div>' +
+      '<label class="sv-chip sv-big"><input type="checkbox" name="ideas" value="כן"><span><b aria-hidden="true">💡</b>כן, יש לי רעיונות!</span></label></div>' +
       '<div class="sv-months" id="svMonths" hidden><p class="sv-hint">פותחים חודש וכותבים מה היה כיף לראות בו: משחק, מתכון או עיצוב ✍️ (לא חייבים בכל החודשים)</p>' +
       SV_MONTHS.map(([m, ico, sub]) => '<details class="sv-mon' + (m === now ? ' now' : '') + '"><summary><b aria-hidden="true">' + ico + '</b><span>' + esc(m) + '<small>' + esc(sub) + '</small></span>' + (m === now ? '<em>החודש 🌟</em>' : '') + '</summary><textarea name="mon_' + esc(m) + '" rows="2" maxlength="400" placeholder="מה היית רוצה לראות באתר ב' + esc(m) + '?"></textarea></details>').join('') + '</div></section>' +
     '<section class="sv-q"><h2><b>4</b> איזה משחק הייתם רוצים שנוסיף? 🎲</h2><textarea class="sv-in" name="game" rows="3" maxlength="500" placeholder="כל רעיון מתקבל בשמחה 🤩"></textarea></section>' +
@@ -2300,7 +2299,7 @@ pages.survey.after = () => {
   const answered = () => [vals('enjoy').length || txt('enjoyText'), vals('share').length, vals('ideas').length, txt('game'), txt('extra')].filter(Boolean).length;
   const prog = () => { const n = answered(); document.getElementById('svBar').style.width = (n * 20) + '%'; document.getElementById('svProg').textContent = n === 0 ? 'בואו נתחיל! 🚀' : n < 3 ? 'יופי, ממשיכים! 💪 (' + n + ' מתוך 5)' : n < 5 ? 'כמעט שם! 🌟 (' + n + ' מתוך 5)' : 'ענית על הכול! 🥳'; };
   f.addEventListener('input', prog);
-  f.addEventListener('change', e => { if(e.target.name === 'ideas') document.getElementById('svMonths').hidden = e.target.value !== 'כן'; prog(); });
+  f.addEventListener('change', e => { if(e.target.name === 'ideas') document.getElementById('svMonths').hidden = !e.target.checked; prog(); });
   f.onsubmit = e => {
     e.preventDefault(); err.hidden = true;
     if(!answered() && !monIdeas().length){ err.textContent = 'ענו לפחות על שאלה אחת, בבקשה 🙏'; err.hidden = false; return; }
@@ -2319,15 +2318,15 @@ pages.survey.after = () => {
 };
 
 /* ---------- האתר סגור לגולשים: עמוד הסגירה (js/closed.js). הסקר נשאר פתוח ---------- */
-pages.closed = () => '<div class="cl-page"><div class="cl-float" aria-hidden="true"><i>🕎</i><i>✨</i><i>💛</i><i>🎉</i><i>🥞</i><i>🎲</i></div>' +
-  '<main class="cl-card"><div class="cl-ico" aria-hidden="true">🕎</div><h1>תודה על האמון שנתתם בנו!</h1>' +
+pages.closed = () => '<div class="cl-page">' +
+  '<main class="cl-card"><h1>תודה על האמון שנתתם בנו!</h1>' +
   '<p class="cl-big">היה לנו חודש מהנה ביחד</p>' +
   '<div class="cl-num"><b>90,000</b><span>כניסות נספרו באתר!</span></div>' +
-  '<p>תודה על המשובים החמים והפידבקים המפרגנים! 💛</p>' +
+  '<p>תודה על המשובים החמים והפידבקים המפרגנים!</p>' +
   '<p>בקרוב נחזור עם תכנים חדשים ושווים,<br>עם חידושים מרעננים ורעיונות שנתתם לנו בסקר</p>' +
   '<form class="cl-form" id="clForm" novalidate><label for="clMail">אם תרצו לקבל חדשות ועדכונים על פתיחת האתר ועל תוכן חדש שנפתח, רשמו לנו את כתובת המייל שלכם כאן ושלחו את הטופס</label>' +
   '<div class="cl-row"><input id="clMail" name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="המייל שלכם" required><button type="submit"><span>שליחה</span></button></div><label class="cl-chk"><input type="checkbox" name="ok" id="clOk"><span>אני מאשר/ת קבלת דיוור: חדשות ועדכונים על פתיחת האתר ועל תוכן חדש</span></label><p class="cl-msg" role="status" hidden></p></form>' +
-  '<p class="cl-survey">להשתתפות בסקר חנוכה תשפ״ז הכנסו <a href="#/survey">כאן</a> 🎉</p></main>' +
+  '<p class="cl-survey">להשתתפות בסקר חנוכה תשפ״ז הכנסו <a href="#/survey">כאן</a></p></main>' +
   '<footer class="cl-credit"><b>אוטוקליק</b> · <span dir="ltr">AutoClick</span><br>בניית אתרים ומערכות אוטומטיות לעסקים<br><span dir="ltr">Websites &amp; automation systems for businesses</span><br><a href="tel:0556771806" dir="ltr">055-677-1806</a> · <a href="mailto:rivki1806@gmail.com" dir="ltr">rivki1806@gmail.com</a></footer></div>';
 pages.closed.after = () => {
   document.title = 'תודה ונתראה בקרוב | מדליק';
@@ -2336,7 +2335,7 @@ pages.closed.after = () => {
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ msg.textContent = 'כתובת המייל לא נראית תקינה'; msg.hidden = false; msg.className = 'cl-msg bad'; return; }
     if(!f.elements.ok.checked){ msg.textContent = 'כדי להירשם צריך לסמן וי באישור קבלת הדיוור'; msg.hidden = false; msg.className = 'cl-msg bad'; return; }
     subscribe(email, 'סגירת האתר - אישר דיוור'); store.set('subscribedEmail', email);
-    f.innerHTML = '<p class="cl-msg ok"><b>תודה, נרשמתם! 💛</b><br>נעדכן אתכם כשהאתר נפתח ועל כל תוכן חדש.</p>'; };
+    f.innerHTML = '<p class="cl-msg ok"><b>תודה, נרשמתם!</b><br>נעדכן אתכם כשהאתר נפתח ועל כל תוכן חדש.</p>'; };
 };
 
 /* ---------- ניתוב ---------- */
